@@ -141,4 +141,56 @@ class GameApiIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
     }
+
+    @Test
+    void page_25games_size10_givesThreePages() throws Exception {
+        for (int i = 1; i <= 25; i++) {
+            givenGame("Гра " + i, "Шутер");
+        }
+
+        mockMvc.perform(get("/api/games/page").param("size", "10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(10))
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(10))
+                .andExpect(jsonPath("$.totalElements").value(25))
+                .andExpect(jsonPath("$.totalPages").value(3));
+
+        mockMvc.perform(get("/api/games/page").param("page", "2").param("size", "10"))
+                .andExpect(jsonPath("$.content.length()").value(5))
+                .andExpect(jsonPath("$.content[4].title").value("Гра 25"));
+    }
+
+    @Test
+    void page_differentPagesReturnDifferentGames() throws Exception {
+        givenGame("Перша", "Шутер");
+        givenGame("Друга", "Шутер");
+
+        mockMvc.perform(get("/api/games/page").param("page", "0").param("size", "1"))
+                .andExpect(jsonPath("$.content[0].title").value("Перша"));
+        mockMvc.perform(get("/api/games/page").param("page", "1").param("size", "1"))
+                .andExpect(jsonPath("$.content[0].title").value("Друга"));
+    }
+
+    @Test
+    void page_sortByTitleDesc_andFilterByGenre() throws Exception {
+        givenGame("Альфа", "Стратегія");
+        givenGame("Бета", "Стратегія");
+        givenGame("Гамма", "Шутер");
+
+        mockMvc.perform(get("/api/games/page")
+                        .param("genre", "стратегія")
+                        .param("sort", "title,desc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(2))
+                .andExpect(jsonPath("$.content[0].title").value("Бета"))
+                .andExpect(jsonPath("$.content[1].title").value("Альфа"));
+    }
+
+    @Test
+    void page_unknownSortField_returns400() throws Exception {
+        mockMvc.perform(get("/api/games/page").param("sort", "foo,asc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+    }
 }

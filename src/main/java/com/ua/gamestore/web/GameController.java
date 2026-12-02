@@ -4,7 +4,10 @@ import com.ua.gamestore.service.GameService;
 import com.ua.gamestore.web.dto.GameCardDto;
 import com.ua.gamestore.web.dto.GameDetailDto;
 import com.ua.gamestore.web.dto.GameRequest;
+import com.ua.gamestore.web.dto.PageDto;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -32,6 +35,13 @@ public class GameController {
     @GetMapping
     public List<GameCardDto> list(@RequestParam(required = false) String genre) {
         return gameService.findAll(genre);
+    }
+
+    @GetMapping("/page")
+    public PageDto<GameCardDto> page(@RequestParam(required = false) String genre,
+                                     @RequestParam(required = false) String platform,
+                                     @PageableDefault(size = 10, sort = "id") Pageable pageable) {
+        return gameService.findPage(genre, platform, pageable);
     }
 
     @GetMapping("/{id}")

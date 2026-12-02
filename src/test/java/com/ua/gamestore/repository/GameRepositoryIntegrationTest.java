@@ -6,6 +6,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 
 import java.math.BigDecimal;
 
@@ -32,6 +35,46 @@ class GameRepositoryIntegrationTest extends AbstractIntegrationTest {
 
         assertThat(saved.getId()).isNotNull();
         assertThat(repository.findById(saved.getId())).isPresent();
+    }
+
+    @Test
+    void findPage_returnsRequestedSliceWithTotals() {
+        for (int i = 1; i <= 5; i++) {
+            givenGame("Гра " + i, "Шутер", "PC", String.valueOf(i * 100));
+        }
+
+        Page<Game> page = repository.findPage(null, null, PageRequest.of(1, 2, Sort.by("id")));
+
+        assertThat(page.getContent()).hasSize(2);
+        assertThat(page.getNumber()).isEqualTo(1);
+        assertThat(page.getTotalElements()).isEqualTo(5);
+        assertThat(page.getTotalPages()).isEqualTo(3);
+    }
+
+    @Test
+    void findPage_sortsByPriceDescending() {
+        givenGame("Дешева", "Шутер", "PC", "100.00");
+        givenGame("Дорога", "Шутер", "PC", "900.00");
+        givenGame("Середня", "Шутер", "PC", "500.00");
+
+        Page<Game> page = repository.findPage(null, null,
+                PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "price")));
+
+        assertThat(page.getContent()).extracting(Game::getTitle)
+                .containsExactly("Дорога", "Середня", "Дешева");
+    }
+
+    @Test
+    void findPage_filtersByGenreAndPlatformIgnoringCase() {
+        givenGame("Шутер на PC", "Шутер", "PC", "100.00");
+        givenGame("Шутер на PS5", "Шутер", "PlayStation 5", "200.00");
+        givenGame("Стратегія на PC", "Стратегія", "PC", "300.00");
+
+        Page<Game> byGenre = repository.findPage("шутер", null, PageRequest.of(0, 10));
+        Page<Game> byBoth = repository.findPage("ШУТЕР", "pc", PageRequest.of(0, 10));
+
+        assertThat(byGenre.getTotalElements()).isEqualTo(2);
+        assertThat(byBoth.getContent()).extracting(Game::getTitle).containsExactly("Шутер на PC");
     }
 
     @Test

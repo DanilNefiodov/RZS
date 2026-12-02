@@ -2,18 +2,34 @@ package com.ua.gamestore.repository;
 
 import com.ua.gamestore.domain.Game;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Function;
 
 @Repository
 @Profile("inmemory")
 public class InMemoryGameRepository implements GameRepository {
+    private static final Map<String, Function<Game, Comparable<?>>> SORT_KEYS = Map.of(
+            "id", Game::getId,
+            "title", Game::getTitle,
+            "developer", Game::getDeveloper,
+            "price", Game::getPrice,
+            "releaseYear", Game::getReleaseYear,
+            "platform", Game::getPlatform,
+            "genre", Game::getGenre,
+            "ageRating", Game::getAgeRating);
+
     private final Map<Long, Game> storage = new ConcurrentHashMap<>();
     private final AtomicLong sequence = new AtomicLong(0);
 
@@ -27,6 +43,18 @@ public class InMemoryGameRepository implements GameRepository {
         return storage.values().stream()
                 .filter(g -> genre.equalsIgnoreCase(g.getGenre()))
                 .toList();
+    }
+
+    @Override
+    public Page<Game> findPage(String genre, String platform, Pageable pageable) {
+        List<Game> all = storage.values().stream()
+                .filter(g -> genre == null || genre.equalsIgnoreCase(g.getGenre()))
+                .filter(g -> platform == null || platform.equalsIgnoreCase(g.getPlatform()))
+                .sorted(comparatorFor(pageable.getSort()))
+                .toList();
+        int from = (int) Math.min(pageable.getOffset(), all.size());
+        int to = Math.min(from + pageable.getPageSize(), all.size());
+        return new PageImpl<>(all.subList(from, to), pageable, all.size());
     }
 
     @Override
@@ -51,5 +79,29 @@ public class InMemoryGameRepository implements GameRepository {
     @Override
     public void deleteAll() {
         storage.clear();
+    }
+
+    private static Comparator<Game> comparatorFor(Sort sort) {
+        Comparator<Game> result = (a, b) -> 0;
+        for (Sort.Order order : sort) {
+            Function<Game, Comparable<?>> key = SORT_KEYS.get(order.getProperty());
+            if (key == null) {
+                continue;
+            }
+            Comparator<Game> byKey = (a, b) -> compareNullsLast(key.apply(a), key.apply(b));
+            result = result.thenComparing(order.isDescending() ? byKey.reversed() : byKey);
+        }
+        return result.thenComparing(Game::getId);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static int compareNullsLast(Comparable a, Comparable b) {
+        if (a == null) {
+            return b == null ? 0 : 1;
+        }
+        if (b == null) {
+            return -1;
+        }
+        return a.compareTo(b);
     }
 }

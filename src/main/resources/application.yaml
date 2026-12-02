@@ -7,9 +7,12 @@ spring:
     username: gamestore
     password: gamestore
 
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     open-in-view: false
 
 server:

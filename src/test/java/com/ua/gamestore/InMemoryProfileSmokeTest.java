@@ -23,5 +23,12 @@ class InMemoryProfileSmokeTest {
         mockMvc.perform(get("/api/games"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(5));
+
+        mockMvc.perform(get("/api/games/page").param("size", "2").param("sort", "price,desc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].title").value("S.T.A.L.K.E.R. 2: Heart of Chornobyl"))
+                .andExpect(jsonPath("$.totalElements").value(5))
+                .andExpect(jsonPath("$.totalPages").value(3));
     }
 }

@@ -2,13 +2,19 @@ package com.ua.gamestore.service;
 
 import com.ua.gamestore.domain.Game;
 import com.ua.gamestore.exception.GameNotFoundException;
+import com.ua.gamestore.exception.InvalidSortPropertyException;
 import com.ua.gamestore.repository.GameRepository;
 import com.ua.gamestore.service.mapper.GameMapper;
 import com.ua.gamestore.web.dto.GameCardDto;
 import com.ua.gamestore.web.dto.GameDetailDto;
 import com.ua.gamestore.web.dto.GameRequest;
+import com.ua.gamestore.web.dto.PageDto;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -17,7 +23,10 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -143,5 +152,51 @@ class GameServiceImplTest {
 
         assertThatThrownBy(() -> service.delete(999L))
                 .isInstanceOf(GameNotFoundException.class);
+    }
+
+    @Test
+    void findPage_mapsPageToPageDtoWithMetadata() {
+        when(repository.findPage(isNull(), isNull(), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(sampleGame()), PageRequest.of(1, 1), 3));
+
+        PageDto<GameCardDto> page = service.findPage(null, null, PageRequest.of(1, 1));
+
+        assertThat(page.content()).extracting(GameCardDto::title)
+                .containsExactly("S.T.A.L.K.E.R. 2: Heart of Chornobyl");
+        assertThat(page.page()).isEqualTo(1);
+        assertThat(page.size()).isEqualTo(1);
+        assertThat(page.totalElements()).isEqualTo(3);
+        assertThat(page.totalPages()).isEqualTo(3);
+    }
+
+    @Test
+    void findPage_blankFiltersBecomeNull_andIdIsAddedAsTieBreaker() {
+        when(repository.findPage(any(), any(), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of()));
+
+        service.findPage("  ", "", PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "price")));
+
+        ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
+        verify(repository).findPage(isNull(), isNull(), pageable.capture());
+        assertThat(pageable.getValue().getSort())
+                .containsExactly(Sort.Order.desc("price"), Sort.Order.asc("id"));
+    }
+
+    @Test
+    void findPage_passesFiltersToRepository() {
+        when(repository.findPage(any(), any(), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of()));
+
+        service.findPage("Шутер", "PC", PageRequest.of(0, 10));
+
+        verify(repository).findPage(eq("Шутер"), eq("PC"), any(Pageable.class));
+    }
+
+    @Test
+    void findPage_unknownSortField_throwsAndDoesNotQuery() {
+        assertThatThrownBy(() -> service.findPage(null, null, PageRequest.of(0, 10, Sort.by("foo"))))
+                .isInstanceOf(InvalidSortPropertyException.class)
+                .hasMessageContaining("foo");
+        verifyNoInteractions(repository);
     }
 }

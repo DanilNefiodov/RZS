@@ -1,0 +1,305 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-seed-games
+      author: gamestore
+      changes:
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "S.T.A.L.K.E.R. 2: Heart of Chornobyl" }
+              - column: { name: developer, value: "GSC Game World" }
+              - column: { name: price, valueNumeric: 1299.00 }
+              - column: { name: release_year, valueNumeric: 2024 }
+              - column: { name: platform, value: "PC" }
+              - column: { name: genre, value: "Шутер" }
+              - column: { name: age_rating, valueNumeric: 18 }
+              - column: { name: cover_url, value: "/covers/stalker-2.jpg" }
+              - column: { name: description, value: "Шутер з елементами виживання у відкритому світі Чорнобильської зони відчуження." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "Metro Exodus" }
+              - column: { name: developer, value: "4A Games" }
+              - column: { name: price, valueNumeric: 649.00 }
+              - column: { name: release_year, valueNumeric: 2019 }
+              - column: { name: platform, value: "PlayStation 5" }
+              - column: { name: genre, value: "Шутер" }
+              - column: { name: age_rating, valueNumeric: 18 }
+              - column: { name: cover_url, value: "/covers/metro-exodus.jpg" }
+              - column: { name: description, value: "Подорож на потязі «Аврора» крізь постапокаліптичний світ після ядерної війни." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "The Witcher 3: Wild Hunt" }
+              - column: { name: developer, value: "CD Projekt Red" }
+              - column: { name: price, valueNumeric: 499.00 }
+              - column: { name: release_year, valueNumeric: 2015 }
+              - column: { name: platform, value: "Nintendo Switch" }
+              - column: { name: genre, value: "Рольова гра" }
+              - column: { name: age_rating, valueNumeric: 18 }
+              - column: { name: cover_url, value: "/covers/witcher-3.jpg" }
+              - column: { name: description, value: "Мисливець на чудовиськ Геральт шукає свою названу доньку Цірі у великому відкритому світі." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "Minecraft" }
+              - column: { name: developer, value: "Mojang Studios" }
+              - column: { name: price, valueNumeric: 799.00 }
+              - column: { name: release_year, valueNumeric: 2011 }
+              - column: { name: platform, value: "Xbox Series X|S" }
+              - column: { name: genre, value: "Пісочниця" }
+              - column: { name: age_rating, valueNumeric: 7 }
+              - column: { name: cover_url, value: "/covers/minecraft.jpg" }
+              - column: { name: description, value: "Світ із блоків, у якому можна будувати, досліджувати печери та виживати." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "Portal 2" }
+              - column: { name: developer, value: "Valve" }
+              - column: { name: price, valueNumeric: 249.00 }
+              - column: { name: release_year, valueNumeric: 2011 }
+              - column: { name: platform, value: "PC" }
+              - column: { name: genre, value: "Головоломка" }
+              - column: { name: age_rating, valueNumeric: 12 }
+              - column: { name: cover_url, value: "/covers/portal-2.jpg" }
+              - column: { name: description, value: "Головоломки з порталами в лабораторії Aperture Science, є режим для двох гравців." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "Cyberpunk 2077" }
+              - column: { name: developer, value: "CD Projekt Red" }
+              - column: { name: price, valueNumeric: 1199.00 }
+              - column: { name: release_year, valueNumeric: 2020 }
+              - column: { name: platform, value: "PC" }
+              - column: { name: genre, value: "Рольова гра" }
+              - column: { name: age_rating, valueNumeric: 18 }
+              - column: { name: cover_url, value: "/covers/cyberpunk-2077.jpg" }
+              - column: { name: description, value: "Найманець V шукає спосіб вижити в неоновому мегаполісі Найт-Сіті." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "Baldur's Gate 3" }
+              - column: { name: developer, value: "Larian Studios" }
+              - column: { name: price, valueNumeric: 1599.00 }
+              - column: { name: release_year, valueNumeric: 2023 }
+              - column: { name: platform, value: "PC" }
+              - column: { name: genre, value: "Рольова гра" }
+              - column: { name: age_rating, valueNumeric: 18 }
+              - column: { name: cover_url, value: "/covers/baldurs-gate-3.jpg" }
+              - column: { name: description, value: "Покрокова рольова гра за правилами D&D з величезною свободою вибору." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "Elden Ring" }
+              - column: { name: developer, value: "FromSoftware" }
+              - column: { name: price, valueNumeric: 1499.00 }
+              - column: { name: release_year, valueNumeric: 2022 }
+              - column: { name: platform, value: "PlayStation 5" }
+              - column: { name: genre, value: "Рольова гра" }
+              - column: { name: age_rating, valueNumeric: 16 }
+              - column: { name: cover_url, value: "/covers/elden-ring.jpg" }
+              - column: { name: description, value: "Складна рольова гра у відкритому світі Межисвіття." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "Stardew Valley" }
+              - column: { name: developer, value: "ConcernedApe" }
+              - column: { name: price, valueNumeric: 279.00 }
+              - column: { name: release_year, valueNumeric: 2016 }
+              - column: { name: platform, value: "Nintendo Switch" }
+              - column: { name: genre, value: "Симулятор" }
+              - column: { name: age_rating, valueNumeric: 7 }
+              - column: { name: cover_url, value: "/covers/stardew-valley.jpg" }
+              - column: { name: description, value: "Затишний симулятор фермерського життя в маленькому містечку." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "Terraria" }
+              - column: { name: developer, value: "Re-Logic" }
+              - column: { name: price, valueNumeric: 199.00 }
+              - column: { name: release_year, valueNumeric: 2011 }
+              - column: { name: platform, value: "PC" }
+              - column: { name: genre, value: "Пісочниця" }
+              - column: { name: age_rating, valueNumeric: 12 }
+              - column: { name: cover_url, value: "/covers/terraria.jpg" }
+              - column: { name: description, value: "Двовимірна пісочниця: копайте, будуйте й бийтеся з босами." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "Hades" }
+              - column: { name: developer, value: "Supergiant Games" }
+              - column: { name: price, valueNumeric: 459.00 }
+              - column: { name: release_year, valueNumeric: 2020 }
+              - column: { name: platform, value: "Nintendo Switch" }
+              - column: { name: genre, value: "Рогалик" }
+              - column: { name: age_rating, valueNumeric: 12 }
+              - column: { name: cover_url, value: "/covers/hades.jpg" }
+              - column: { name: description, value: "Син Аїда раз за разом пробивається з підземного світу на поверхню." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "Celeste" }
+              - column: { name: developer, value: "Maddy Makes Games" }
+              - column: { name: price, valueNumeric: 399.00 }
+              - column: { name: release_year, valueNumeric: 2018 }
+              - column: { name: platform, value: "PC" }
+              - column: { name: genre, value: "Платформер" }
+              - column: { name: age_rating, valueNumeric: 7 }
+              - column: { name: cover_url, value: "/covers/celeste.jpg" }
+              - column: { name: description, value: "Складний платформер про сходження на гору і боротьбу з власною тривогою." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "Forza Horizon 5" }
+              - column: { name: developer, value: "Playground Games" }
+              - column: { name: price, valueNumeric: 1299.00 }
+              - column: { name: release_year, valueNumeric: 2021 }
+              - column: { name: platform, value: "Xbox Series X|S" }
+              - column: { name: genre, value: "Гонки" }
+              - column: { name: age_rating, valueNumeric: 3 }
+              - column: { name: cover_url, value: "/covers/forza-horizon-5.jpg" }
+              - column: { name: description, value: "Гоночний фестиваль у відкритому світі Мексики." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "Gran Turismo 7" }
+              - column: { name: developer, value: "Polyphony Digital" }
+              - column: { name: price, valueNumeric: 1699.00 }
+              - column: { name: release_year, valueNumeric: 2022 }
+              - column: { name: platform, value: "PlayStation 5" }
+              - column: { name: genre, value: "Гонки" }
+              - column: { name: age_rating, valueNumeric: 3 }
+              - column: { name: cover_url, value: "/covers/gran-turismo-7.jpg" }
+              - column: { name: description, value: "Реалістичний автосимулятор із сотнями машин і трас." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "EA Sports FC 25" }
+              - column: { name: developer, value: "EA Vancouver" }
+              - column: { name: price, valueNumeric: 1899.00 }
+              - column: { name: release_year, valueNumeric: 2024 }
+              - column: { name: platform, value: "PlayStation 5" }
+              - column: { name: genre, value: "Спорт" }
+              - column: { name: age_rating, valueNumeric: 3 }
+              - column: { name: cover_url, value: "/covers/ea-fc-25.jpg" }
+              - column: { name: description, value: "Футбольний симулятор з офіційними лігами та клубами." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "Civilization VI" }
+              - column: { name: developer, value: "Firaxis Games" }
+              - column: { name: price, valueNumeric: 899.00 }
+              - column: { name: release_year, valueNumeric: 2016 }
+              - column: { name: platform, value: "PC" }
+              - column: { name: genre, value: "Стратегія" }
+              - column: { name: age_rating, valueNumeric: 12 }
+              - column: { name: cover_url, value: "/covers/civilization-6.jpg" }
+              - column: { name: description, value: "Покрокова стратегія: проведіть цивілізацію від кам'яної доби до космосу." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "Frostpunk" }
+              - column: { name: developer, value: "11 bit studios" }
+              - column: { name: price, valueNumeric: 599.00 }
+              - column: { name: release_year, valueNumeric: 2018 }
+              - column: { name: platform, value: "PC" }
+              - column: { name: genre, value: "Стратегія" }
+              - column: { name: age_rating, valueNumeric: 16 }
+              - column: { name: cover_url, value: "/covers/frostpunk.jpg" }
+              - column: { name: description, value: "Стратегія виживання: керуйте останнім містом у крижаному світі." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "Age of Empires IV" }
+              - column: { name: developer, value: "Relic Entertainment" }
+              - column: { name: price, valueNumeric: 999.00 }
+              - column: { name: release_year, valueNumeric: 2021 }
+              - column: { name: platform, value: "Xbox Series X|S" }
+              - column: { name: genre, value: "Стратегія" }
+              - column: { name: age_rating, valueNumeric: 12 }
+              - column: { name: cover_url, value: "/covers/age-of-empires-4.jpg" }
+              - column: { name: description, value: "Історична стратегія в реальному часі від Середньовіччя до Відродження." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "Halo Infinite" }
+              - column: { name: developer, value: "343 Industries" }
+              - column: { name: price, valueNumeric: 1099.00 }
+              - column: { name: release_year, valueNumeric: 2021 }
+              - column: { name: platform, value: "Xbox Series X|S" }
+              - column: { name: genre, value: "Шутер" }
+              - column: { name: age_rating, valueNumeric: 16 }
+              - column: { name: cover_url, value: "/covers/halo-infinite.jpg" }
+              - column: { name: description, value: "Науково-фантастичний шутер про битву за кільцевий світ." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "DOOM Eternal" }
+              - column: { name: developer, value: "id Software" }
+              - column: { name: price, valueNumeric: 799.00 }
+              - column: { name: release_year, valueNumeric: 2020 }
+              - column: { name: platform, value: "PC" }
+              - column: { name: genre, value: "Шутер" }
+              - column: { name: age_rating, valueNumeric: 18 }
+              - column: { name: cover_url, value: "/covers/doom-eternal.jpg" }
+              - column: { name: description, value: "Динамічний шутер про боротьбу з ордами демонів." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "The Legend of Zelda: Tears of the Kingdom" }
+              - column: { name: developer, value: "Nintendo" }
+              - column: { name: price, valueNumeric: 1999.00 }
+              - column: { name: release_year, valueNumeric: 2023 }
+              - column: { name: platform, value: "Nintendo Switch" }
+              - column: { name: genre, value: "Пригоди" }
+              - column: { name: age_rating, valueNumeric: 12 }
+              - column: { name: cover_url, value: "/covers/zelda-totk.jpg" }
+              - column: { name: description, value: "Пригода у відкритому світі на землі та на небесних островах над нею." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "Super Mario Odyssey" }
+              - column: { name: developer, value: "Nintendo" }
+              - column: { name: price, valueNumeric: 1599.00 }
+              - column: { name: release_year, valueNumeric: 2017 }
+              - column: { name: platform, value: "Nintendo Switch" }
+              - column: { name: genre, value: "Платформер" }
+              - column: { name: age_rating, valueNumeric: 7 }
+              - column: { name: cover_url, value: "/covers/mario-odyssey.jpg" }
+              - column: { name: description, value: "Тривимірний платформер-мандрівка різними королівствами." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "It Takes Two" }
+              - column: { name: developer, value: "Hazelight Studios" }
+              - column: { name: price, valueNumeric: 799.00 }
+              - column: { name: release_year, valueNumeric: 2021 }
+              - column: { name: platform, value: "PlayStation 5" }
+              - column: { name: genre, value: "Пригоди" }
+              - column: { name: age_rating, valueNumeric: 12 }
+              - column: { name: cover_url, value: "/covers/it-takes-two.jpg" }
+              - column: { name: description, value: "Кооперативна пригода, яку проходять лише удвох." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "Disco Elysium" }
+              - column: { name: developer, value: "ZA/UM" }
+              - column: { name: price, valueNumeric: 399.00 }
+              - column: { name: release_year, valueNumeric: 2019 }
+              - column: { name: platform, value: "PC" }
+              - column: { name: genre, value: "Рольова гра" }
+              - column: { name: age_rating, valueNumeric: 18 }
+              - column: { name: cover_url, value: "/covers/disco-elysium.jpg" }
+              - column: { name: description, value: "Детективна рольова гра без бою, де головна зброя — діалоги." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "Factorio" }
+              - column: { name: developer, value: "Wube Software" }
+              - column: { name: price, valueNumeric: 699.00 }
+              - column: { name: release_year, valueNumeric: 2020 }
+              - column: { name: platform, value: "PC" }
+              - column: { name: genre, value: "Стратегія" }
+              - column: { name: age_rating, valueNumeric: 3 }
+              - column: { name: cover_url, value: "/covers/factorio.jpg" }
+              - column: { name: description, value: "Будуйте й автоматизуйте фабрики на чужій планеті." }

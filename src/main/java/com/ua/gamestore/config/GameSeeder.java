@@ -4,11 +4,13 @@ import com.ua.gamestore.domain.Game;
 import com.ua.gamestore.repository.GameRepository;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 
 @Component
+@Profile("inmemory")
 public class GameSeeder implements ApplicationRunner {
     private final GameRepository repository;
 
@@ -18,10 +20,6 @@ public class GameSeeder implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        if (!repository.findAll().isEmpty()) {
-            return;
-        }
-
         repository.save(new Game(null, "S.T.A.L.K.E.R. 2: Heart of Chornobyl", "GSC Game World",
                 new BigDecimal("1299.00"), 2024, "PC", "Шутер", 18,
                 "/covers/stalker-2.jpg",

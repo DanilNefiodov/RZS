@@ -1,6 +1,7 @@
 package com.ua.gamestore.web;
 
 import com.ua.gamestore.exception.GameNotFoundException;
+import com.ua.gamestore.exception.InvalidSortPropertyException;
 import com.ua.gamestore.web.dto.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -43,5 +44,11 @@ public class GlobalExceptionHandler {
     public ErrorResponse handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
         return new ErrorResponse(HttpStatus.BAD_REQUEST.value(), "Bad Request",
                 "Параметр '" + ex.getName() + "' має неправильний формат: " + ex.getValue());
+    }
+
+    @ExceptionHandler(InvalidSortPropertyException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleInvalidSort(InvalidSortPropertyException ex) {
+        return new ErrorResponse(HttpStatus.BAD_REQUEST.value(), "Bad Request", ex.getMessage());
     }
 }

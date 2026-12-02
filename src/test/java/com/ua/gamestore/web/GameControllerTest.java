@@ -2,23 +2,30 @@ package com.ua.gamestore.web;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ua.gamestore.exception.GameNotFoundException;
+import com.ua.gamestore.exception.InvalidSortPropertyException;
 import com.ua.gamestore.service.GameService;
 import com.ua.gamestore.web.dto.GameCardDto;
 import com.ua.gamestore.web.dto.GameDetailDto;
 import com.ua.gamestore.web.dto.GameRequest;
+import com.ua.gamestore.web.dto.PageDto;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItems;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -198,5 +205,57 @@ class GameControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.message").value("Гру з id=999 не знайдено"));
+    }
+
+    @Test
+    void page_buildsPageableFromParams_andReturnsPageDto() throws Exception {
+        when(gameService.findPage(eq("Шутер"), isNull(), any(Pageable.class))).thenReturn(new PageDto<>(
+                List.of(new GameCardDto(3L, "Metro Exodus", "PlayStation 5", new BigDecimal("649.00"), "/c.jpg")),
+                1, 2, 5, 3));
+
+        mockMvc.perform(get("/api/games/page")
+                        .param("genre", "Шутер")
+                        .param("page", "1").param("size", "2").param("sort", "price,desc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].title").value("Metro Exodus"))
+                .andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.size").value(2))
+                .andExpect(jsonPath("$.totalElements").value(5))
+                .andExpect(jsonPath("$.totalPages").value(3));
+
+        ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
+        verify(gameService).findPage(eq("Шутер"), isNull(), pageable.capture());
+        assertThat(pageable.getValue().getPageNumber()).isEqualTo(1);
+        assertThat(pageable.getValue().getPageSize()).isEqualTo(2);
+        assertThat(pageable.getValue().getSort().getOrderFor("price").getDirection())
+                .isEqualTo(Sort.Direction.DESC);
+    }
+
+    @Test
+    void page_withoutParams_usesDefaultsSize10SortById() throws Exception {
+        when(gameService.findPage(any(), any(), any(Pageable.class)))
+                .thenReturn(new PageDto<>(List.of(), 0, 10, 0, 0));
+
+        mockMvc.perform(get("/api/games/page"))
+                .andExpect(status().isOk());
+
+        ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
+        verify(gameService).findPage(isNull(), isNull(), pageable.capture());
+        assertThat(pageable.getValue().getPageNumber()).isZero();
+        assertThat(pageable.getValue().getPageSize()).isEqualTo(10);
+        assertThat(pageable.getValue().getSort().getOrderFor("id")).isNotNull();
+    }
+
+    @Test
+    void page_unknownSortField_returns400WithErrorBody() throws Exception {
+        when(gameService.findPage(any(), any(), any(Pageable.class)))
+                .thenThrow(new InvalidSortPropertyException("foo", List.of("id", "price")));
+
+        mockMvc.perform(get("/api/games/page").param("sort", "foo"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value(
+                        "Неможливо сортувати за полем 'foo'. Дозволені поля: id, price"));
     }
 }

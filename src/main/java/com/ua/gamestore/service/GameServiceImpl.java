@@ -2,17 +2,26 @@ package com.ua.gamestore.service;
 
 import com.ua.gamestore.domain.Game;
 import com.ua.gamestore.exception.GameNotFoundException;
+import com.ua.gamestore.exception.InvalidSortPropertyException;
 import com.ua.gamestore.repository.GameRepository;
 import com.ua.gamestore.service.mapper.GameMapper;
 import com.ua.gamestore.web.dto.GameCardDto;
 import com.ua.gamestore.web.dto.GameDetailDto;
 import com.ua.gamestore.web.dto.GameRequest;
+import com.ua.gamestore.web.dto.PageDto;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
 public class GameServiceImpl implements GameService {
+    static final List<String> SORTABLE_FIELDS = List.of(
+            "id", "title", "developer", "price", "releaseYear", "platform", "genre", "ageRating");
+
     private final GameRepository repository;
     private final GameMapper mapper;
 
@@ -29,6 +38,26 @@ public class GameServiceImpl implements GameService {
         return games.stream()
                 .map(mapper::toCard)
                 .toList();
+    }
+
+    @Override
+    public PageDto<GameCardDto> findPage(String genre, String platform, Pageable pageable) {
+        for (Sort.Order order : pageable.getSort()) {
+            if (!SORTABLE_FIELDS.contains(order.getProperty())) {
+                throw new InvalidSortPropertyException(order.getProperty(), SORTABLE_FIELDS);
+            }
+        }
+        Sort sort = pageable.getSort().getOrderFor("id") == null
+                ? pageable.getSort().and(Sort.by("id"))
+                : pageable.getSort();
+        Pageable stable = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort);
+
+        Page<Game> page = repository.findPage(blankToNull(genre), blankToNull(platform), stable);
+        List<GameCardDto> content = page.getContent().stream()
+                .map(mapper::toCard)
+                .toList();
+        return new PageDto<>(content, page.getNumber(), page.getSize(),
+                page.getTotalElements(), page.getTotalPages());
     }
 
     @Override
@@ -59,5 +88,9 @@ public class GameServiceImpl implements GameService {
         if (!repository.deleteById(id)) {
             throw new GameNotFoundException(id);
         }
+    }
+
+    private static String blankToNull(String value) {
+        return (value == null || value.isBlank()) ? null : value;
     }
 }
