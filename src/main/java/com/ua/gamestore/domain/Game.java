@@ -2,23 +2,17 @@ package com.ua.gamestore.domain;
 
 import java.math.BigDecimal;
 
-/**
- * Відеогра — доменна модель.
- *
- * ШАР: domain. Звичайний Java-клас без анотацій Spring.
- */
 public class Game {
-
     private Long id;
     private String title;
-    private String developer;      // студія-розробник
+    private String developer;
     private BigDecimal price;
     private Integer releaseYear;
-    private String platform;       // PC, PlayStation 5, Xbox Series X|S, Nintendo Switch
+    private String platform;
     private String genre;
-    private Integer ageRating;     // вікове обмеження PEGI: 3, 7, 12, 16, 18
-    private String coverUrl;       // обкладинка (для картки)
-    private String description;    // опис (для сторінки гри)
+    private Integer ageRating;
+    private String coverUrl;
+    private String description;
 
     public Game() {
     }

@@ -12,23 +12,14 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 import java.util.List;
 
-/**
- * Глобальна обробка помилок.
- *
- * {@code @RestControllerAdvice} застосовує {@code @ExceptionHandler}-методи до УСІХ
- * контролерів в одному місці. Кожна помилка повертається в одному форматі {@link ErrorResponse}.
- */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-
-    /** Гру не знайдено → 404. */
     @ExceptionHandler(GameNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResponse handleNotFound(GameNotFoundException ex) {
         return new ErrorResponse(HttpStatus.NOT_FOUND.value(), "Not Found", ex.getMessage());
     }
 
-    /** Тіло не пройшло {@code @Valid} → 400 з переліком проблем по полях. */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse handleValidation(MethodArgumentNotValidException ex) {
@@ -40,7 +31,6 @@ public class GlobalExceptionHandler {
                 "Помилка валідації вхідних даних", details);
     }
 
-    /** Тіло не вдалося прочитати (зламаний JSON, текст замість числа) → 400. */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse handleUnreadableBody(HttpMessageNotReadableException ex) {
@@ -48,7 +38,6 @@ public class GlobalExceptionHandler {
                 "Некоректне тіло запиту: очікується JSON гри");
     }
 
-    /** Параметр шляху має неправильний тип (напр. /api/games/abc) → 400. */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse handleTypeMismatch(MethodArgumentTypeMismatchException ex) {

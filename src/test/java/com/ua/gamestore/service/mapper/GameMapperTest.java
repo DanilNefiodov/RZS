@@ -10,11 +10,7 @@ import java.math.BigDecimal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * UNIT-тест маппера: чиста Java, без Spring і без моків.
- */
 class GameMapperTest {
-
     private final GameMapper mapper = new GameMapper();
 
     private Game sampleGame() {

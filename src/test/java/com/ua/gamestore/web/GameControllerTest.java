@@ -30,14 +30,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * INTEGRATION-тест веб-шару (зріз): {@code @WebMvcTest} піднімає лише контролер
- * і GlobalExceptionHandler, сервіс замокано через {@code @MockBean}.
- * Перевіряємо HTTP: маршрути, коди відповіді, JSON, валідацію та формат помилок.
- */
 @WebMvcTest(GameController.class)
 class GameControllerTest {
-
     @Autowired
     private MockMvc mockMvc;
 
@@ -62,8 +56,6 @@ class GameControllerTest {
             { "title": "", "developer": "Team Cherry", "price": -10,
               "platform": "PC", "genre": "", "ageRating": 21 }
             """;
-
-    // ---------- GET ----------
 
     @Test
     void list_returnsCards() throws Exception {
@@ -119,8 +111,6 @@ class GameControllerTest {
         verifyNoInteractions(gameService);
     }
 
-    // ---------- POST ----------
-
     @Test
     void create_valid_returns201() throws Exception {
         when(gameService.create(any(GameRequest.class))).thenReturn(sampleDetail(6L));
@@ -160,8 +150,6 @@ class GameControllerTest {
         verifyNoInteractions(gameService);
     }
 
-    // ---------- PUT ----------
-
     @Test
     void update_returns200() throws Exception {
         when(gameService.update(eq(2L), any(GameRequest.class))).thenReturn(sampleDetail(2L));
@@ -194,8 +182,6 @@ class GameControllerTest {
                 .andExpect(jsonPath("$.details").isArray());
         verifyNoInteractions(gameService);
     }
-
-    // ---------- DELETE ----------
 
     @Test
     void delete_returns204() throws Exception {

@@ -10,13 +10,8 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * Реалізація {@link GameRepository} у пам'яті (Map).
- * Дані живуть, поки працює застосунок.
- */
 @Repository
 public class InMemoryGameRepository implements GameRepository {
-
     private final Map<Long, Game> storage = new ConcurrentHashMap<>();
     private final AtomicLong sequence = new AtomicLong(0);
 

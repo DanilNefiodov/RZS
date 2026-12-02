@@ -8,13 +8,8 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 
-/**
- * Початкове наповнення сховища іграми під час запуску.
- * Поки немає POST-ендпоінта, нові ігри додаються саме тут.
- */
 @Component
 public class GameSeeder implements ApplicationRunner {
-
     private final GameRepository repository;
 
     public GameSeeder(GameRepository repository) {

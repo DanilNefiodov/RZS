@@ -11,13 +11,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-/**
- * Реалізація {@link GameService}.
- * Залежності (репозиторій і маппер) приходять через конструктор.
- */
 @Service
 public class GameServiceImpl implements GameService {
-
     private final GameRepository repository;
     private final GameMapper mapper;
 
@@ -46,7 +41,7 @@ public class GameServiceImpl implements GameService {
     @Override
     public GameDetailDto create(GameRequest request) {
         Game game = mapper.toDomain(request);
-        game.setId(null);                      // id призначить репозиторій
+        game.setId(null);
         return mapper.toDetail(repository.save(game));
     }
 
@@ -55,7 +50,7 @@ public class GameServiceImpl implements GameService {
         repository.findById(id)
                 .orElseThrow(() -> new GameNotFoundException(id));
         Game game = mapper.toDomain(request);
-        game.setId(id);                        // зберігаємо той самий id
+        game.setId(id);
         return mapper.toDetail(repository.save(game));
     }
 

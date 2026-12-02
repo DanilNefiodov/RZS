@@ -20,20 +20,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * END-TO-END тест: {@code @SpringBootTest} піднімає весь застосунок із РЕАЛЬНИМИ бінами
- * (контролер → сервіс → маппер → репозиторій). Нічого не мокається.
- *
- * Тести автономні:
- *  1) перед кожним тестом сховище очищається ({@code deleteAll});
- *  2) кожен тест сам створює свої дані через API ({@link #givenGame}) і отримує їхні реальні id;
- *  3) тест перевіряє лише те, що створив сам, — не стартові ігри з GameSeeder і не чужі дані.
- * Тому порядок запуску тестів не має значення.
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 class GameApiIntegrationTest {
-
     @Autowired
     private MockMvc mockMvc;
 
@@ -48,7 +37,6 @@ class GameApiIntegrationTest {
         repository.deleteAll();
     }
 
-    /** Створює гру через POST і повертає її id, призначений сервером. */
     private long givenGame(String title, String genre) throws Exception {
         GameRequest request = new GameRequest(title, "Тестова студія", new BigDecimal("100.00"),
                 2020, "PC", genre, 12, "/covers/test.jpg", "Опис");

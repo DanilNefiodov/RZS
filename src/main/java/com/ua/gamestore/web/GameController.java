@@ -20,19 +20,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/**
- * REST API ігор — повний CRUD.
- *
- *   GET    /api/games               → перелік карток (опц. ?genre=...)
- *   GET    /api/games/{id}          → одна гра з деталями   (404, якщо немає)
- *   POST   /api/games               → створити гру           (201 Created)
- *   PUT    /api/games/{id}          → оновити гру            (200 OK / 404)
- *   DELETE /api/games/{id}          → видалити гру           (204 No Content / 404)
- */
 @RestController
 @RequestMapping("/api/games")
 public class GameController {
-
     private final GameService gameService;
 
     public GameController(GameService gameService) {

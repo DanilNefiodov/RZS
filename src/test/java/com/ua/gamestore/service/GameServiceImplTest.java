@@ -22,13 +22,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/**
- * UNIT-тест сервісу: репозиторій замокано (mock), маппер справжній.
- * Spring не запускається — сервіс збирається через конструктор, тому тест швидкий
- * і перевіряє лише логіку GameServiceImpl.
- */
 class GameServiceImplTest {
-
     private final GameRepository repository = mock(GameRepository.class);
     private final GameMapper mapper = new GameMapper();
     private final GameService service = new GameServiceImpl(repository, mapper);
@@ -44,8 +38,6 @@ class GameServiceImplTest {
                 2017, "Nintendo Switch", "Метроїдванія", 7,
                 "/covers/hollow-knight.jpg", "Опис");
     }
-
-    // ---------- findAll ----------
 
     @Test
     void findAll_withoutGenre_returnsAllGamesAsCards() {
@@ -79,8 +71,6 @@ class GameServiceImplTest {
         verify(repository, never()).findAll();
     }
 
-    // ---------- findById ----------
-
     @Test
     void findById_returnsDetails() {
         when(repository.findById(1L)).thenReturn(Optional.of(sampleGame()));
@@ -101,13 +91,11 @@ class GameServiceImplTest {
                 .hasMessageContaining("999");
     }
 
-    // ---------- create ----------
-
     @Test
     void create_savesWithoutIdAndReturnsAssignedId() {
         when(repository.save(any(Game.class))).thenAnswer(invocation -> {
             Game g = invocation.getArgument(0);
-            g.setId(6L);                       // так робить справжній репозиторій
+            g.setId(6L);
             return g;
         });
 
@@ -119,8 +107,6 @@ class GameServiceImplTest {
         assertThat(created.id()).isEqualTo(6L);
         assertThat(created.title()).isEqualTo("Hollow Knight");
     }
-
-    // ---------- update ----------
 
     @Test
     void update_existing_keepsIdAndSavesNewData() {
@@ -141,8 +127,6 @@ class GameServiceImplTest {
                 .isInstanceOf(GameNotFoundException.class);
         verify(repository, never()).save(any());
     }
-
-    // ---------- delete ----------
 
     @Test
     void delete_existing_removesFromRepository() {

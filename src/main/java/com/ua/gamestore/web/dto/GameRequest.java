@@ -8,12 +8,6 @@ import jakarta.validation.constraints.Positive;
 
 import java.math.BigDecimal;
 
-/**
- * Вхідні дані для створення або оновлення гри (тіло запиту POST/PUT).
- *
- * Без id: при створенні його призначає сервер, при оновленні він береться зі шляху запиту.
- * Правила валідації перевіряються, коли в контролері тіло позначене {@code @Valid}.
- */
 public record GameRequest(
         @NotBlank(message = "назва обов'язкова")
         String title,

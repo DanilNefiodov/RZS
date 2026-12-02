@@ -6,12 +6,8 @@ import com.ua.gamestore.web.dto.GameDetailDto;
 import com.ua.gamestore.web.dto.GameRequest;
 import org.springframework.stereotype.Component;
 
-/**
- * Перетворення між доменною {@link Game} і DTO (SRP: лише мапінг).
- */
 @Component
 public class GameMapper {
-
     public GameCardDto toCard(Game g) {
         return new GameCardDto(g.getId(), g.getTitle(), g.getPlatform(),
                 g.getPrice(), g.getCoverUrl());
@@ -23,11 +19,6 @@ public class GameMapper {
                 g.getCoverUrl(), g.getDescription());
     }
 
-    /**
-     * Вхідний DTO → доменний об'єкт.
-     * id тут не встановлюємо: при створенні його призначить репозиторій,
-     * при оновленні — сервіс зі шляху запиту.
-     */
     public Game toDomain(GameRequest r) {
         Game g = new Game();
         g.setTitle(r.title());
