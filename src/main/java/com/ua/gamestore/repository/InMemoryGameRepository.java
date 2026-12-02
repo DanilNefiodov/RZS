@@ -1,6 +1,7 @@
 package com.ua.gamestore.repository;
 
 import com.ua.gamestore.domain.Game;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -11,6 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
+@Profile("inmemory")
 public class InMemoryGameRepository implements GameRepository {
     private final Map<Long, Game> storage = new ConcurrentHashMap<>();
     private final AtomicLong sequence = new AtomicLong(0);

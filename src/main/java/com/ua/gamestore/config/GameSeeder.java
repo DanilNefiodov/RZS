@@ -18,6 +18,10 @@ public class GameSeeder implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
+        if (!repository.findAll().isEmpty()) {
+            return;
+        }
+
         repository.save(new Game(null, "S.T.A.L.K.E.R. 2: Heart of Chornobyl", "GSC Game World",
                 new BigDecimal("1299.00"), 2024, "PC", "Шутер", 18,
                 "/covers/stalker-2.jpg",

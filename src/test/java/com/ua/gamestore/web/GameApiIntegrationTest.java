@@ -1,6 +1,7 @@
 package com.ua.gamestore.web;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ua.gamestore.AbstractIntegrationTest;
 import com.ua.gamestore.repository.GameRepository;
 import com.ua.gamestore.web.dto.GameRequest;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-class GameApiIntegrationTest {
+class GameApiIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
