@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-create-budget-games-view
+      author: gamestore
+      changes:
+        - createView:
+            viewName: budget_games
+            replaceIfExists: true
+            selectQuery: "SELECT id, title, platform, price, cover_url FROM games WHERE price < 500"
+
+  - changeSet:
+      id: 003-create-count-games-by-genre-function
+      author: gamestore
+      changes:
+        - createProcedure:
+            dbms: postgresql
+            procedureName: count_games_by_genre
+            procedureBody: |
+              CREATE OR REPLACE FUNCTION count_games_by_genre(g text)
+              RETURNS bigint
+              LANGUAGE sql
+              AS $$
+                SELECT count(*) FROM games WHERE lower(genre) = lower(g);
+              $$;

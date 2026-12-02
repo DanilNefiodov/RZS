@@ -1,10 +1,17 @@
-# Приклади запитів — Магазин відеоігор (заняття 1.2–1.4: CRUD, валідація, помилки)
+# Приклади запитів — Магазин відеоігор
 
-Бекенд має бути запущений (порт 8080):
+Модуль 1 (розділи 1–8): CRUD, валідація, помилки. Модуль 2 (розділи 9–12): PostgreSQL,
+пагінація і сортування, SQL-view, збережена функція.
+
+Спершу PostgreSQL, потім бекенд (порт 8080):
 
 ```bash
+docker compose up -d
 ./mvnw spring-boot:run
 ```
+
+Приклади нижче — для **чистої бази**: Liquibase додає 25 стартових ігор з id 1–25
+(повністю скинути базу: `docker compose down -v`).
 
 Команди нижче запускати **з папки проєкту**. Кожна команда — в один рядок, тож вона
 працює і в bash, і в `cmd`, і в PowerShell. У PowerShell пишіть `curl.exe` замість `curl`.
@@ -18,6 +25,10 @@
 | 5 | Оновити | `PUT /api/games/{id}` | 200 | 404 |
 | 6 | Видалити | `DELETE /api/games/{id}` | 204 | 404 |
 | 7 | Невалідні дані | `POST` / `PUT` з порушенням правил | — | 400 |
+| 9 | Сторінка переліку | `GET /api/games/page?page=&size=&sort=` | 200 | 400 |
+| 10 | Сторінка з фільтром | `GET /api/games/page?genre=&platform=` | 200 | — |
+| 11 | Бюджетні ігри (VIEW) | `GET /api/games/budget` | 200 | — |
+| 12 | Кількість за жанром (функція) | `GET /api/games/count?genre=...` | 200 | 400 |
 
 > **Кирилиця і Windows.** Якщо писати кирилицю прямо в команді `curl`, Windows може
 > передати її не в UTF-8 — сервер відповість `400` або нічого не знайде. Тому:
@@ -34,7 +45,7 @@
 curl http://localhost:8080/api/games
 ```
 
-Очікувано `200` і масив карток:
+Очікувано `200` і масив усіх карток (на чистій базі — 25):
 ```json
 [
   { "id": 1, "title": "S.T.A.L.K.E.R. 2: Heart of Chornobyl", "platform": "PC", "price": 1299.00, "coverUrl": "/covers/stalker-2.jpg" },
@@ -50,7 +61,7 @@ curl http://localhost:8080/api/games
 curl "http://localhost:8080/api/games?genre=%D0%A8%D1%83%D1%82%D0%B5%D1%80"
 ```
 
-Очікувано `200` і лише шутери (S.T.A.L.K.E.R. 2 та Metro Exodus). Регістр не важливий:
+Очікувано `200` і лише шутери (S.T.A.L.K.E.R. 2, Metro Exodus, Halo Infinite, DOOM Eternal). Регістр не важливий:
 `шутер` і `Шутер` дають той самий результат. Без параметра `genre` повертаються всі ігри.
 
 ---
@@ -93,12 +104,12 @@ curl -i http://localhost:8080/api/games/999
 curl -i -X POST http://localhost:8080/api/games -H "Content-Type: application/json" --data-binary "@requests/new-game.json"
 ```
 
-Очікувано `HTTP/1.1 201` і створена гра з новим `id` (після стартових п'яти — `6`):
+Очікувано `HTTP/1.1 201` і створена гра з новим `id` (на чистій базі після 25 стартових — `26`):
 ```json
-{ "id": 6, "title": "Hollow Knight", "developer": "Team Cherry", "price": 349.00, "...": "..." }
+{ "id": 26, "title": "Hollow Knight", "developer": "Team Cherry", "price": 349.00, "...": "..." }
 ```
 
-`id` у тілі запиту не передається — його призначає сервер.
+`id` у тілі запиту не передається — його генерує база даних (identity-колонка).
 
 ---
 
@@ -185,5 +196,119 @@ curl -i -X POST http://localhost:8080/api/games -H "Content-Type: application/js
 | Тіло не пройшло валідацію | `POST` з [`requests/invalid-game.json`](requests/invalid-game.json) | 400 |
 | Id — не число | `curl -i http://localhost:8080/api/games/abc` | 400 |
 | Зламаний JSON або текст замість числа | `{"title":` або `"price": "дешево"` | 400 |
+| Сортування за невідомим полем | `GET /api/games/page?sort=foo` | 400 |
+| Немає обов'язкового параметра | `GET /api/games/count` | 400 |
 
-> Дані зберігаються в пам'яті: після перезапуску застосунку знову будуть лише 5 стартових ігор.
+> Дані зберігаються в PostgreSQL і **переживають перезапуск** застосунку: створена гра
+> (розділ 4) після `Ctrl+C` і повторного `./mvnw spring-boot:run` лишається на місці.
+
+---
+
+## 9. Сторінка переліку (пагінація і сортування)
+
+Параметри: `page` — номер з 0 (типово `0`), `size` — розмір (типово `10`),
+`sort=поле,asc|desc` (типово `id,asc`). Відповідь — `PageDto`: вміст сторінки + метадані.
+
+**Перша сторінка** (`page=0`):
+```bash
+curl "http://localhost:8080/api/games/page?page=0&size=10"
+```
+```json
+{
+  "content": [
+    { "id": 1, "title": "S.T.A.L.K.E.R. 2: Heart of Chornobyl", "platform": "PC", "price": 1299.00, "coverUrl": "/covers/stalker-2.jpg" },
+    { "id": 2, "title": "Metro Exodus", "platform": "PlayStation 5", "price": 649.00, "coverUrl": "/covers/metro-exodus.jpg" },
+    "... ще 8 карток, id 3–10 ..."
+  ],
+  "page": 0, "size": 10, "totalElements": 25, "totalPages": 3
+}
+```
+
+**Друга сторінка** (`page=1`) — інші ігри, ті самі метадані:
+```bash
+curl "http://localhost:8080/api/games/page?page=1&size=10"
+```
+```json
+{
+  "content": [
+    { "id": 11, "title": "Hades", "platform": "Nintendo Switch", "price": 459.00, "coverUrl": "/covers/hades.jpg" },
+    { "id": 12, "title": "Celeste", "platform": "PC", "price": 399.00, "coverUrl": "/covers/celeste.jpg" },
+    "... ще 8 карток, id 13–20 ..."
+  ],
+  "page": 1, "size": 10, "totalElements": 25, "totalPages": 3
+}
+```
+
+Третя сторінка (`page=2`) неповна — 5 карток (id 21–25).
+
+**Сортування** — 5 найдорожчих ігор:
+```bash
+curl "http://localhost:8080/api/games/page?size=5&sort=price,desc"
+```
+Очікувано: Zelda (1999.00), EA Sports FC 25 (1899.00), Gran Turismo 7 (1699.00),
+Baldur's Gate 3 (1599.00), Super Mario Odyssey (1599.00); `"totalPages": 5`. При однаковій
+ціні порядок визначає `id` (сервіс завжди додає його останнім ключем сортування).
+
+Невідоме поле сортування → `400`:
+```bash
+curl -i "http://localhost:8080/api/games/page?sort=foo"
+```
+```json
+{ "status": 400, "error": "Bad Request", "message": "Неможливо сортувати за полем 'foo'. Дозволені поля: id, title, developer, price, releaseYear, platform, genre, ageRating", "details": [] }
+```
+
+---
+
+## 10. Сторінка з фільтрами
+
+Фільтри `genre` і `platform` опційні, без урахування регістру, застосовуються **до** поділу на
+сторінки (`totalElements` рахує лише відфільтровані).
+
+Ігри для PC, друга сторінка по 3:
+```bash
+curl "http://localhost:8080/api/games/page?platform=PC&size=3&page=1"
+```
+Очікувано: Baldur's Gate 3, Terraria, Celeste; `"totalElements": 11, "totalPages": 4`.
+
+Рольові ігри, найновіші спершу (`Рольова гра` закодовано):
+```bash
+curl "http://localhost:8080/api/games/page?genre=%D0%A0%D0%BE%D0%BB%D1%8C%D0%BE%D0%B2%D0%B0%20%D0%B3%D1%80%D0%B0&sort=releaseYear,desc"
+```
+Очікувано 5 ігор: Baldur's Gate 3 (2023), Elden Ring (2022), Cyberpunk 2077 (2020),
+Disco Elysium (2019), The Witcher 3 (2015).
+
+---
+
+## 11. Бюджетні ігри — SQL-view `budget_games`
+
+View створює міграція `003-view-and-function.yaml`:
+`SELECT id, title, platform, price, cover_url FROM games WHERE price < 500`.
+Застосунок читає його нативним запитом.
+
+```bash
+curl http://localhost:8080/api/games/budget
+```
+Очікувано `200` і 7 карток від найдешевшої: Terraria (199.00), Portal 2 (249.00),
+Stardew Valley (279.00), Celeste (399.00), Disco Elysium (399.00), Hades (459.00),
+The Witcher 3 (499.00).
+
+---
+
+## 12. Кількість ігор жанру — збережена функція `count_games_by_genre`
+
+Функцію створює та сама міграція; рахує сама база даних (`SELECT count_games_by_genre('Шутер')`).
+
+```bash
+curl "http://localhost:8080/api/games/count?genre=%D0%A8%D1%83%D1%82%D0%B5%D1%80"
+```
+```json
+{ "genre": "Шутер", "count": 4 }
+```
+
+Без параметра `genre` → `400`:
+```bash
+curl -i http://localhost:8080/api/games/count
+```
+```json
+{ "status": 400, "error": "Bad Request", "message": "Не передано обов'язковий параметр 'genre'", "details": [] }
+```

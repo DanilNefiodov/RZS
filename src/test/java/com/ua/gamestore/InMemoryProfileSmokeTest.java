@@ -30,5 +30,9 @@ class InMemoryProfileSmokeTest {
                 .andExpect(jsonPath("$.content[0].title").value("S.T.A.L.K.E.R. 2: Heart of Chornobyl"))
                 .andExpect(jsonPath("$.totalElements").value(5))
                 .andExpect(jsonPath("$.totalPages").value(3));
+
+        mockMvc.perform(get("/api/games/budget"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
     }
 }

@@ -8,6 +8,7 @@ import com.ua.gamestore.service.mapper.GameMapper;
 import com.ua.gamestore.web.dto.GameCardDto;
 import com.ua.gamestore.web.dto.GameDetailDto;
 import com.ua.gamestore.web.dto.GameRequest;
+import com.ua.gamestore.web.dto.GenreCountDto;
 import com.ua.gamestore.web.dto.PageDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -58,6 +59,18 @@ public class GameServiceImpl implements GameService {
                 .toList();
         return new PageDto<>(content, page.getNumber(), page.getSize(),
                 page.getTotalElements(), page.getTotalPages());
+    }
+
+    @Override
+    public List<GameCardDto> findBudget() {
+        return repository.findBudgetGames().stream()
+                .map(r -> new GameCardDto(r.id(), r.title(), r.platform(), r.price(), r.coverUrl()))
+                .toList();
+    }
+
+    @Override
+    public GenreCountDto countByGenre(String genre) {
+        return new GenreCountDto(genre, repository.countByGenreFunction(genre));
     }
 
     @Override

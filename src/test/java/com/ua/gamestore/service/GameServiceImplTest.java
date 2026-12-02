@@ -199,4 +199,22 @@ class GameServiceImplTest {
                 .hasMessageContaining("foo");
         verifyNoInteractions(repository);
     }
+
+    @Test
+    void findBudget_mapsViewRowsToCards() {
+        when(repository.findBudgetGames()).thenReturn(List.of(new GameRepository.BudgetGameRow(
+                5L, "Portal 2", "PC", new BigDecimal("249.00"), "/covers/portal-2.jpg")));
+
+        List<GameCardDto> cards = service.findBudget();
+
+        assertThat(cards).containsExactly(new GameCardDto(
+                5L, "Portal 2", "PC", new BigDecimal("249.00"), "/covers/portal-2.jpg"));
+    }
+
+    @Test
+    void countByGenre_returnsFunctionResult() {
+        when(repository.countByGenreFunction("Шутер")).thenReturn(4L);
+
+        assertThat(service.countByGenre("Шутер").count()).isEqualTo(4L);
+    }
 }

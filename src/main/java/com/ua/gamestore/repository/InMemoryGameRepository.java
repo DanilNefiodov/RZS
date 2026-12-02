@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -20,6 +21,8 @@ import java.util.function.Function;
 @Repository
 @Profile("inmemory")
 public class InMemoryGameRepository implements GameRepository {
+    private static final BigDecimal BUDGET_PRICE_LIMIT = new BigDecimal("500");
+
     private static final Map<String, Function<Game, Comparable<?>>> SORT_KEYS = Map.of(
             "id", Game::getId,
             "title", Game::getTitle,
@@ -55,6 +58,23 @@ public class InMemoryGameRepository implements GameRepository {
         int from = (int) Math.min(pageable.getOffset(), all.size());
         int to = Math.min(from + pageable.getPageSize(), all.size());
         return new PageImpl<>(all.subList(from, to), pageable, all.size());
+    }
+
+    @Override
+    public List<BudgetGameRow> findBudgetGames() {
+        return storage.values().stream()
+                .filter(g -> g.getPrice().compareTo(BUDGET_PRICE_LIMIT) < 0)
+                .sorted(Comparator.comparing(Game::getPrice).thenComparing(Game::getId))
+                .map(g -> new BudgetGameRow(g.getId(), g.getTitle(), g.getPlatform(),
+                        g.getPrice(), g.getCoverUrl()))
+                .toList();
+    }
+
+    @Override
+    public long countByGenreFunction(String genre) {
+        return storage.values().stream()
+                .filter(g -> genre.equalsIgnoreCase(g.getGenre()))
+                .count();
     }
 
     @Override

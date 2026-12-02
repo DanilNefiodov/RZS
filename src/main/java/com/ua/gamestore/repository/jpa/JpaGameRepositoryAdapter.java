@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -38,6 +39,23 @@ public class JpaGameRepositoryAdapter implements GameRepository {
     @Override
     public Page<Game> findPage(String genre, String platform, Pageable pageable) {
         return jpa.search(lower(genre), lower(platform), pageable);
+    }
+
+    @Override
+    public List<BudgetGameRow> findBudgetGames() {
+        return jpa.findBudgetGamesView().stream()
+                .map(r -> new BudgetGameRow(
+                        ((Number) r[0]).longValue(),
+                        (String) r[1],
+                        (String) r[2],
+                        (BigDecimal) r[3],
+                        (String) r[4]))
+                .toList();
+    }
+
+    @Override
+    public long countByGenreFunction(String genre) {
+        return jpa.countByGenreFunction(genre);
     }
 
     @Override

@@ -7,6 +7,7 @@ import com.ua.gamestore.service.GameService;
 import com.ua.gamestore.web.dto.GameCardDto;
 import com.ua.gamestore.web.dto.GameDetailDto;
 import com.ua.gamestore.web.dto.GameRequest;
+import com.ua.gamestore.web.dto.GenreCountDto;
 import com.ua.gamestore.web.dto.PageDto;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -257,5 +258,33 @@ class GameControllerTest {
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.message").value(
                         "Неможливо сортувати за полем 'foo'. Дозволені поля: id, price"));
+    }
+
+    @Test
+    void budget_returnsCards() throws Exception {
+        when(gameService.findBudget()).thenReturn(List.of(
+                new GameCardDto(5L, "Portal 2", "PC", new BigDecimal("249.00"), "/covers/portal-2.jpg")));
+
+        mockMvc.perform(get("/api/games/budget"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].title").value("Portal 2"));
+    }
+
+    @Test
+    void count_returnsGenreAndCount() throws Exception {
+        when(gameService.countByGenre("Шутер")).thenReturn(new GenreCountDto("Шутер", 4));
+
+        mockMvc.perform(get("/api/games/count").param("genre", "Шутер"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.genre").value("Шутер"))
+                .andExpect(jsonPath("$.count").value(4));
+    }
+
+    @Test
+    void count_withoutGenre_returns400() throws Exception {
+        mockMvc.perform(get("/api/games/count"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Не передано обов'язковий параметр 'genre'"));
+        verifyNoInteractions(gameService);
     }
 }

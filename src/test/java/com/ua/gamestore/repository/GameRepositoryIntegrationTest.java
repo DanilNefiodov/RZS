@@ -11,6 +11,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -83,6 +84,29 @@ class GameRepositoryIntegrationTest extends AbstractIntegrationTest {
         givenGame("B", "Шутер", "PC", "100.00");
 
         assertThat(repository.findByGenre("рольова гра")).extracting(Game::getTitle).containsExactly("A");
+    }
+
+    @Test
+    void findBudgetGames_readsViewWithPriceBelow500() {
+        givenGame("Дешева", "Шутер", "PC", "249.00");
+        givenGame("Межа", "Шутер", "PC", "500.00");
+        givenGame("Дорога", "Шутер", "PC", "1299.00");
+
+        List<GameRepository.BudgetGameRow> rows = repository.findBudgetGames();
+
+        assertThat(rows).hasSize(1);
+        assertThat(rows.get(0).title()).isEqualTo("Дешева");
+        assertThat(rows.get(0).price()).isEqualByComparingTo("249.00");
+    }
+
+    @Test
+    void countByGenreFunction_countsInDatabase() {
+        givenGame("A", "Шутер", "PC", "100.00");
+        givenGame("B", "Шутер", "PC", "200.00");
+        givenGame("C", "Стратегія", "PC", "300.00");
+
+        assertThat(repository.countByGenreFunction("шутер")).isEqualTo(2);
+        assertThat(repository.countByGenreFunction("Гонки")).isZero();
     }
 
     @Test

@@ -26,4 +26,11 @@ public interface GameJpaRepository extends JpaRepository<Game, Long> {
     Page<Game> search(@Param("genre") String genre,
                       @Param("platform") String platform,
                       Pageable pageable);
+
+    @Query(value = "SELECT id, title, platform, price, cover_url FROM budget_games ORDER BY price, id",
+            nativeQuery = true)
+    List<Object[]> findBudgetGamesView();
+
+    @Query(value = "SELECT count_games_by_genre(:genre)", nativeQuery = true)
+    long countByGenreFunction(@Param("genre") String genre);
 }

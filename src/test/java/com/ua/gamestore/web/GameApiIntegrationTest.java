@@ -193,4 +193,26 @@ class GameApiIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400));
     }
+
+    @Test
+    void budget_readsSqlView() throws Exception {
+        givenGame("Дешева", "Шутер");
+
+        mockMvc.perform(get("/api/games/budget"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("Дешева"));
+    }
+
+    @Test
+    void count_callsStoredFunction() throws Exception {
+        givenGame("A", "Шутер");
+        givenGame("B", "Шутер");
+        givenGame("C", "Стратегія");
+
+        mockMvc.perform(get("/api/games/count").param("genre", "Шутер"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.genre").value("Шутер"))
+                .andExpect(jsonPath("$.count").value(2));
+    }
 }

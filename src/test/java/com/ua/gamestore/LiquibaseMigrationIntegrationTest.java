@@ -21,13 +21,19 @@ class LiquibaseMigrationIntegrationTest extends AbstractIntegrationTest {
 
         assertThat(applied).containsExactly(
                 "001-create-games",
-                "002-seed-games");
+                "002-seed-games",
+                "003-create-budget-games-view",
+                "003-create-count-games-by-genre-function");
     }
 
     @Test
-    void migration_createsTable() {
+    void migration_createsTableViewAndFunction() {
         assertThat(count("SELECT count(*) FROM information_schema.tables "
                 + "WHERE table_schema = 'public' AND table_name = 'games'")).isEqualTo(1);
+        assertThat(count("SELECT count(*) FROM information_schema.views "
+                + "WHERE table_schema = 'public' AND table_name = 'budget_games'")).isEqualTo(1);
+        assertThat(count("SELECT count(*) FROM pg_proc WHERE proname = 'count_games_by_genre'"))
+                .isEqualTo(1);
     }
 
     private Integer count(String sql) {
