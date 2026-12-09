@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @Profile("!inmemory")
@@ -22,8 +23,32 @@ public class MongoReviewStore implements ReviewStore {
     }
 
     @Override
+    public List<Review> findByGameWithMinRating(Long gameId, int minRating) {
+        return mongo.findByGameIdAndRatingGreaterThanEqualOrderByCreatedAtDesc(gameId, minRating);
+    }
+
+    @Override
+    public List<Review> findByReplyAuthor(String author) {
+        return mongo.findByRepliesAuthorOrderByCreatedAtDesc(author);
+    }
+
+    @Override
+    public Optional<Review> findById(String id) {
+        return mongo.findById(id);
+    }
+
+    @Override
     public Review save(Review review) {
         return mongo.save(review);
+    }
+
+    @Override
+    public boolean deleteById(String id) {
+        if (!mongo.existsById(id)) {
+            return false;
+        }
+        mongo.deleteById(id);
+        return true;
     }
 
     @Override

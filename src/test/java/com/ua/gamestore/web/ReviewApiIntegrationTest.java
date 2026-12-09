@@ -6,7 +6,9 @@ import com.ua.gamestore.domain.Review;
 import com.ua.gamestore.repository.GameRepository;
 import com.ua.gamestore.repository.ReviewStore;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -17,6 +19,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -24,6 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@TestMethodOrder(MethodOrderer.Random.class)
 class ReviewApiIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
@@ -118,5 +122,74 @@ class ReviewApiIntegrationTest extends AbstractIntegrationTest {
 
         mockMvc.perform(get("/api/games/{id}/reviews", id))
                 .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void list_withMinRating_returnsOnlyHighRated() throws Exception {
+        long id = givenGame();
+        Instant now = Instant.now();
+        reviews.save(new Review(null, id, "Олена", 2, "Слабко", now.minusSeconds(20)));
+        reviews.save(new Review(null, id, "Тарас", 5, "Шедевр", now));
+
+        mockMvc.perform(get("/api/games/{id}/reviews", id).param("minRating", "4"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].author").value("Тарас"));
+    }
+
+    @Test
+    void delete_removesReview_thenReturns404() throws Exception {
+        long id = givenGame();
+        String reviewId = reviews.save(new Review(null, id, "Олена", 5, "Текст", Instant.now())).getId();
+
+        mockMvc.perform(delete("/api/reviews/{id}", reviewId))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/games/{id}/reviews", id))
+                .andExpect(jsonPath("$.length()").value(0));
+        mockMvc.perform(delete("/api/reviews/{id}", reviewId))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Відгук з id=" + reviewId + " не знайдено"));
+    }
+
+    @Test
+    void reply_isStoredInsideReview() throws Exception {
+        long id = givenGame();
+        String reviewId = reviews.save(new Review(null, id, "Олена", 5, "Текст", Instant.now())).getId();
+
+        mockMvc.perform(post("/api/reviews/{id}/replies", reviewId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{ \"author\": \"Тарас\", \"text\": \"Згоден\" }"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.replies.length()").value(1))
+                .andExpect(jsonPath("$.replies[0].author").value("Тарас"));
+
+        mockMvc.perform(get("/api/reviews/{id}", reviewId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.replies[0].text").value("Згоден"));
+    }
+
+    @Test
+    void reply_toMissingReview_returns404() throws Exception {
+        mockMvc.perform(post("/api/reviews/{id}/replies", "missing")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{ \"author\": \"Тарас\", \"text\": \"Згоден\" }"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void findByReplyAuthor_returnsReviewsWithHisReplies() throws Exception {
+        long id = givenGame();
+        String withReply = reviews.save(new Review(null, id, "Олена", 5, "Текст", Instant.now())).getId();
+        reviews.save(new Review(null, id, "Ірина", 4, "Без відповідей", Instant.now()));
+
+        mockMvc.perform(post("/api/reviews/{id}/replies", withReply)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{ \"author\": \"Тарас\", \"text\": \"Згоден\" }"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/reviews").param("replyAuthor", "Тарас"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].author").value("Олена"));
     }
 }

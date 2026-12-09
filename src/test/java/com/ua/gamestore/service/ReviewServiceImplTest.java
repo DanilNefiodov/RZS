@@ -3,8 +3,11 @@ package com.ua.gamestore.service;
 import com.ua.gamestore.domain.Game;
 import com.ua.gamestore.domain.Review;
 import com.ua.gamestore.exception.GameNotFoundException;
+import com.ua.gamestore.exception.ReviewNotFoundException;
 import com.ua.gamestore.repository.GameRepository;
 import com.ua.gamestore.repository.ReviewStore;
+import com.ua.gamestore.web.dto.ReplyDto;
+import com.ua.gamestore.web.dto.ReplyRequest;
 import com.ua.gamestore.web.dto.ReviewDto;
 import com.ua.gamestore.web.dto.ReviewRequest;
 import org.junit.jupiter.api.Test;
@@ -53,7 +56,7 @@ class ReviewServiceImplTest {
         verify(reviews).save(saved.capture());
         assertThat(saved.getValue().getGameId()).isEqualTo(5L);
         assertThat(saved.getValue().getCreatedAt()).isEqualTo(NOW);
-        assertThat(dto).isEqualTo(new ReviewDto("abc", 5L, "Олена", 5, "Шедевр", NOW));
+        assertThat(dto).isEqualTo(new ReviewDto("abc", 5L, "Олена", 5, "Шедевр", NOW, List.of()));
     }
 
     @Test
@@ -72,14 +75,61 @@ class ReviewServiceImplTest {
                 new Review("2", 5L, "Тарас", 4, "Новий", NOW),
                 new Review("1", 5L, "Олена", 5, "Старий", NOW.minusSeconds(60))));
 
-        assertThat(service.findForGame(5L)).extracting(ReviewDto::author)
+        assertThat(service.findForGame(5L, null)).extracting(ReviewDto::author)
                 .containsExactly("Тарас", "Олена");
+    }
+
+    @Test
+    void findForGame_withMinRating_usesRatingQuery() {
+        gameExists(5L);
+        when(reviews.findByGameWithMinRating(5L, 4)).thenReturn(List.of(
+                new Review("2", 5L, "Тарас", 5, "Шедевр", NOW)));
+
+        assertThat(service.findForGame(5L, 4)).extracting(ReviewDto::author).containsExactly("Тарас");
+        verify(reviews, never()).findByGameNewestFirst(any());
     }
 
     @Test
     void findForGame_missingGame_throws() {
         when(games.findById(9L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.findForGame(9L)).isInstanceOf(GameNotFoundException.class);
+        assertThatThrownBy(() -> service.findForGame(9L, null)).isInstanceOf(GameNotFoundException.class);
+    }
+
+    @Test
+    void addReply_appendsReplyAndSavesWholeDocument() {
+        Review review = new Review("abc", 5L, "Олена", 5, "Шедевр", NOW.minusSeconds(60));
+        when(reviews.findById("abc")).thenReturn(Optional.of(review));
+        when(reviews.save(review)).thenReturn(review);
+
+        ReviewDto dto = service.addReply("abc", new ReplyRequest("Тарас", "Згоден"));
+
+        assertThat(dto.replies()).containsExactly(new ReplyDto("Тарас", "Згоден", NOW));
+        verify(reviews).save(review);
+    }
+
+    @Test
+    void addReply_missingReview_throws() {
+        when(reviews.findById("nope")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.addReply("nope", new ReplyRequest("Тарас", "Згоден")))
+                .isInstanceOf(ReviewNotFoundException.class)
+                .hasMessage("Відгук з id=nope не знайдено");
+    }
+
+    @Test
+    void delete_missingReview_throws() {
+        when(reviews.deleteById("nope")).thenReturn(false);
+
+        assertThatThrownBy(() -> service.delete("nope")).isInstanceOf(ReviewNotFoundException.class);
+    }
+
+    @Test
+    void delete_existingReview_succeeds() {
+        when(reviews.deleteById("abc")).thenReturn(true);
+
+        service.delete("abc");
+
+        verify(reviews).deleteById("abc");
     }
 }

@@ -31,7 +31,7 @@ docker compose up -d
 | 11 | Бюджетні ігри (VIEW) | `GET /api/games/budget` | 200 | — |
 | 12 | Кількість за жанром (функція) | `GET /api/games/count?genre=...` | 200 | 400 |
 | 13 | Повнотекстовий пошук | `GET /api/games/search?q=...` | 200 | — |
-| 14 | Відгуки до гри (MongoDB) | `GET`, `POST /api/games/{id}/reviews` | 200, 201 | 400, 404 |
+| 14 | Відгуки (MongoDB) | `/api/games/{id}/reviews`, `/api/reviews/...` | 200, 201, 204 | 400, 404 |
 
 > **Кирилиця і Windows.** Якщо писати кирилицю прямо в команді `curl`, Windows може
 > передати її не в UTF-8 — сервер відповість `400` або нічого не знайде. Тому:
@@ -349,24 +349,66 @@ The Legend of Zelda, Ghost of Tsushima.
 | Операція | Метод і шлях | Успіх | Помилка |
 |---|---|---|---|
 | Відгуки гри (найновіші спершу) | `GET /api/games/{id}/reviews` | 200 | 404 |
+| Відгуки з оцінкою від N | `GET /api/games/{id}/reviews?minRating=N` | 200 | 404 |
 | Додати відгук | `POST /api/games/{id}/reviews` | 201 | 400, 404 |
+| Один відгук | `GET /api/reviews/{reviewId}` | 200 | 404 |
+| Відповісти на відгук | `POST /api/reviews/{reviewId}/replies` | 201 | 400, 404 |
+| Відгуки, де відповідав автор | `GET /api/reviews?replyAuthor=...` | 200 | 400 |
+| Видалити відгук | `DELETE /api/reviews/{reviewId}` | 204 | 404 |
 
 Додати відгук (тіло у файлі [`requests/new-review.json`](requests/new-review.json)):
 ```bash
 curl -i -X POST http://localhost:8080/api/games/1/reviews -H "Content-Type: application/json" --data-binary "@requests/new-review.json"
 ```
 ```json
-{ "id": "6750c0e1a3b2c41d2f0e9a11", "gameId": 1, "author": "Олена", "rating": 5, "text": "Атмосфера Зони передана чудово", "createdAt": "2026-12-09T10:15:30.123Z" }
+{ "id": "6750c0e1a3b2c41d2f0e9a11", "gameId": 1, "author": "Олена", "rating": 5, "text": "Атмосфера Зони передана чудово", "createdAt": "2026-12-09T10:15:30.123Z", "replies": [] }
 ```
+Далі в прикладах `6750c0e1a3b2c41d2f0e9a11` — це `id` з відповіді; у вас він буде іншим.
 
-Перелік відгуків:
+Перелік відгуків (найновіші спершу) і лише з оцінкою від 4:
 ```bash
 curl http://localhost:8080/api/games/1/reviews
+```
+```bash
+curl "http://localhost:8080/api/games/1/reviews?minRating=4"
 ```
 
 Відгук до неіснуючої гри → `404`, нічого не зберігається:
 ```bash
 curl -i -X POST http://localhost:8080/api/games/999/reviews -H "Content-Type: application/json" --data-binary "@requests/new-review.json"
 ```
+```json
+{ "status": 404, "error": "Not Found", "message": "Гру з id=999 не знайдено", "details": [] }
+```
 
-Оцінка поза межами 1–5 або порожні автор чи текст → `400` з переліком у `details`.
+Порожній текст і оцінка 6 → `400` (тіло у файлі [`requests/bad-review.json`](requests/bad-review.json)):
+```bash
+curl -i -X POST http://localhost:8080/api/games/1/reviews -H "Content-Type: application/json" --data-binary "@requests/bad-review.json"
+```
+```json
+{ "status": 400, "error": "Bad Request", "message": "Помилка валідації вхідних даних", "details": ["rating: оцінка від 1 до 5", "text: текст відгуку обов'язковий"] }
+```
+
+### Відповіді — вкладені документи
+
+Відповідь зберігається масивом `replies` усередині документа відгуку, без окремої колекції
+(тіло у файлі [`requests/new-reply.json`](requests/new-reply.json)):
+```bash
+curl -i -X POST http://localhost:8080/api/reviews/6750c0e1a3b2c41d2f0e9a11/replies -H "Content-Type: application/json" --data-binary "@requests/new-reply.json"
+```
+```json
+{ "id": "6750c0e1a3b2c41d2f0e9a11", "gameId": 1, "author": "Олена", "rating": 5, "text": "Атмосфера Зони передана чудово", "createdAt": "2026-12-09T10:15:30.123Z", "replies": [ { "author": "Тарас", "text": "Повністю згоден, особливо звук", "createdAt": "2026-12-09T10:20:01.456Z" } ] }
+```
+
+Запит за вкладеним полем `replies.author` — відгуки, де відповідав Тарас
+(`%D0%A2%D0%B0%D1%80%D0%B0%D1%81` = `Тарас`):
+```bash
+curl "http://localhost:8080/api/reviews?replyAuthor=%D0%A2%D0%B0%D1%80%D0%B0%D1%81"
+```
+
+### Видалення
+
+```bash
+curl -i -X DELETE http://localhost:8080/api/reviews/6750c0e1a3b2c41d2f0e9a11
+```
+Перший раз → `204`, повторно → `404` з `"Відгук з id=6750c0e1a3b2c41d2f0e9a11 не знайдено"`.

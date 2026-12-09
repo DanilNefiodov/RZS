@@ -2,6 +2,7 @@ package com.ua.gamestore.web;
 
 import com.ua.gamestore.exception.GameNotFoundException;
 import com.ua.gamestore.exception.InvalidSortPropertyException;
+import com.ua.gamestore.exception.ReviewNotFoundException;
 import com.ua.gamestore.web.dto.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -16,9 +17,9 @@ import java.util.List;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-    @ExceptionHandler(GameNotFoundException.class)
+    @ExceptionHandler({GameNotFoundException.class, ReviewNotFoundException.class})
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ErrorResponse handleNotFound(GameNotFoundException ex) {
+    public ErrorResponse handleNotFound(RuntimeException ex) {
         return new ErrorResponse(HttpStatus.NOT_FOUND.value(), "Not Found", ex.getMessage());
     }
 
