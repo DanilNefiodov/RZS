@@ -28,6 +28,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -269,6 +270,25 @@ class GameControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].title").value("Portal 2"));
+    }
+
+    @Test
+    void search_opensearchMode_usesExternalSearch() throws Exception {
+        when(gameService.searchExternal("порт")).thenReturn(List.of(
+                new GameCardDto(5L, "Portal 2", "PC", new BigDecimal("249.00"), "/covers/portal-2.jpg")));
+
+        mockMvc.perform(get("/api/games/search").param("q", "порт").param("mode", "opensearch"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].title").value("Portal 2"));
+        verify(gameService, never()).search(any());
+    }
+
+    @Test
+    void search_unknownMode_returns400() throws Exception {
+        mockMvc.perform(get("/api/games/search").param("q", "порт").param("mode", "magic"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(
+                        "Невідомий режим пошуку 'magic'. Дозволені: fts, opensearch"));
     }
 
     @Test

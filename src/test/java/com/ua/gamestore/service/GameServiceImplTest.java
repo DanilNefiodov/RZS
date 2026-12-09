@@ -4,6 +4,7 @@ import com.ua.gamestore.domain.Game;
 import com.ua.gamestore.exception.GameNotFoundException;
 import com.ua.gamestore.exception.InvalidSortPropertyException;
 import com.ua.gamestore.repository.GameRepository;
+import com.ua.gamestore.search.GameSearchIndex;
 import com.ua.gamestore.service.mapper.GameMapper;
 import com.ua.gamestore.web.dto.GameCardDto;
 import com.ua.gamestore.web.dto.GameDetailDto;
@@ -34,7 +35,8 @@ import static org.mockito.Mockito.when;
 class GameServiceImplTest {
     private final GameRepository repository = mock(GameRepository.class);
     private final GameMapper mapper = new GameMapper();
-    private final GameService service = new GameServiceImpl(repository, mapper);
+    private final GameSearchIndex searchIndex = mock(GameSearchIndex.class);
+    private final GameService service = new GameServiceImpl(repository, mapper, searchIndex);
 
     private Game sampleGame() {
         return new Game(1L, "S.T.A.L.K.E.R. 2: Heart of Chornobyl", "GSC Game World",
@@ -215,6 +217,58 @@ class GameServiceImplTest {
 
         assertThat(cards).extracting(GameCardDto::title)
                 .containsExactly("S.T.A.L.K.E.R. 2: Heart of Chornobyl");
+    }
+
+    @Test
+    void searchExternal_keepsEngineOrderAndSkipsMissingGames() {
+        Game portal = new Game(5L, "Portal 2", "Valve", new BigDecimal("249.00"), 2011,
+                "PC", "Головоломка", 12, "/covers/portal-2.jpg", "Опис");
+        when(searchIndex.search("valve")).thenReturn(List.of(5L, 99L, 1L));
+        when(repository.findById(5L)).thenReturn(Optional.of(portal));
+        when(repository.findById(99L)).thenReturn(Optional.empty());
+        when(repository.findById(1L)).thenReturn(Optional.of(sampleGame()));
+
+        assertThat(service.searchExternal(" valve ")).extracting(GameCardDto::id)
+                .containsExactly(5L, 1L);
+    }
+
+    @Test
+    void searchExternal_blankQuery_doesNotCallEngine() {
+        assertThat(service.searchExternal(" ")).isEmpty();
+        verifyNoInteractions(searchIndex);
+    }
+
+    @Test
+    void create_indexesSavedGame() {
+        Game saved = sampleGame();
+        when(repository.save(any(Game.class))).thenReturn(saved);
+
+        service.create(sampleRequest());
+
+        verify(searchIndex).index(saved);
+    }
+
+    @Test
+    void update_reindexesGame() {
+        Game saved = sampleGame();
+        when(repository.findById(1L)).thenReturn(Optional.of(saved));
+        when(repository.save(any(Game.class))).thenReturn(saved);
+
+        service.update(1L, sampleRequest());
+
+        verify(searchIndex).index(saved);
+    }
+
+    @Test
+    void delete_removesFromIndex_onlyWhenDeleted() {
+        when(repository.deleteById(1L)).thenReturn(true);
+        when(repository.deleteById(2L)).thenReturn(false);
+
+        service.delete(1L);
+        assertThatThrownBy(() -> service.delete(2L)).isInstanceOf(GameNotFoundException.class);
+
+        verify(searchIndex).remove(1L);
+        verify(searchIndex, never()).remove(2L);
     }
 
     @Test

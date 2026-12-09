@@ -16,6 +16,8 @@ public interface GameService {
 
     List<GameCardDto> search(String query);
 
+    List<GameCardDto> searchExternal(String query);
+
     List<GameCardDto> findBudget();
 
     GenreCountDto countByGenre(String genre);

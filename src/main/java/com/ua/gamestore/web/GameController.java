@@ -1,5 +1,6 @@
 package com.ua.gamestore.web;
 
+import com.ua.gamestore.exception.InvalidSearchModeException;
 import com.ua.gamestore.service.GameService;
 import com.ua.gamestore.web.dto.GameCardDto;
 import com.ua.gamestore.web.dto.GameDetailDto;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Locale;
 
 @RestController
 @RequestMapping("/api/games")
@@ -46,8 +48,13 @@ public class GameController {
     }
 
     @GetMapping("/search")
-    public List<GameCardDto> search(@RequestParam(required = false) String q) {
-        return gameService.search(q);
+    public List<GameCardDto> search(@RequestParam(required = false) String q,
+                                    @RequestParam(defaultValue = "fts") String mode) {
+        return switch (mode.toLowerCase(Locale.ROOT)) {
+            case "fts" -> gameService.search(q);
+            case "opensearch" -> gameService.searchExternal(q);
+            default -> throw new InvalidSearchModeException(mode);
+        };
     }
 
     @GetMapping("/budget")

@@ -1,6 +1,7 @@
 package com.ua.gamestore.web;
 
 import com.ua.gamestore.exception.GameNotFoundException;
+import com.ua.gamestore.exception.InvalidSearchModeException;
 import com.ua.gamestore.exception.InvalidSortPropertyException;
 import com.ua.gamestore.exception.ReviewNotFoundException;
 import com.ua.gamestore.web.dto.ErrorResponse;
@@ -48,9 +49,9 @@ public class GlobalExceptionHandler {
                 "Параметр '" + ex.getName() + "' має неправильний формат: " + ex.getValue());
     }
 
-    @ExceptionHandler(InvalidSortPropertyException.class)
+    @ExceptionHandler({InvalidSortPropertyException.class, InvalidSearchModeException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ErrorResponse handleInvalidSort(InvalidSortPropertyException ex) {
+    public ErrorResponse handleInvalidParam(RuntimeException ex) {
         return new ErrorResponse(HttpStatus.BAD_REQUEST.value(), "Bad Request", ex.getMessage());
     }
 

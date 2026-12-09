@@ -2,8 +2,9 @@
 
 Модуль 1 (розділи 1–8): CRUD, валідація, помилки. Модуль 2 (розділи 9–14): PostgreSQL,
 пагінація і сортування, SQL-view, збережена функція, повнотекстовий пошук, відгуки в MongoDB.
+Модуль 3 (розділ 15): пошук через OpenSearch.
 
-Спершу PostgreSQL і MongoDB, потім бекенд (порт 8080):
+Спершу PostgreSQL, MongoDB і OpenSearch, потім бекенд (порт 8080):
 
 ```bash
 docker compose up -d
@@ -32,6 +33,7 @@ docker compose up -d
 | 12 | Кількість за жанром (функція) | `GET /api/games/count?genre=...` | 200 | 400 |
 | 13 | Повнотекстовий пошук | `GET /api/games/search?q=...` | 200 | — |
 | 14 | Відгуки (MongoDB) | `/api/games/{id}/reviews`, `/api/reviews/...` | 200, 201, 204 | 400, 404 |
+| 15 | Пошук через OpenSearch | `GET /api/games/search?q=...&mode=opensearch` | 200 | 400 |
 
 > **Кирилиця і Windows.** Якщо писати кирилицю прямо в команді `curl`, Windows може
 > передати її не в UTF-8 — сервер відповість `400` або нічого не знайде. Тому:
@@ -412,3 +414,50 @@ curl "http://localhost:8080/api/reviews?replyAuthor=%D0%A2%D0%B0%D1%80%D0%B0%D1%
 curl -i -X DELETE http://localhost:8080/api/reviews/6750c0e1a3b2c41d2f0e9a11
 ```
 Перший раз → `204`, повторно → `404` з `"Відгук з id=6750c0e1a3b2c41d2f0e9a11 не знайдено"`.
+
+---
+
+## 15. Пошук через OpenSearch
+
+Потрібен запущений OpenSearch (`docker compose up -d`). При старті застосунок індексує всі
+ігри в індекс `games`; нові й змінені ігри індексуються одразу.
+
+Рушій живий і документи є:
+```bash
+curl http://localhost:9200/_cluster/health
+```
+```bash
+curl http://localhost:9200/games/_count
+```
+Очікувано `"count": 28`.
+
+Той самий ендпоінт, режим `opensearch`. Останнє слово запиту — префікс, тож спрацьовує і
+недописане слово:
+```bash
+curl "http://localhost:8080/api/games/search?q=witch&mode=opensearch"
+```
+Очікувано The Witcher 3: Wild Hunt.
+
+Пошук також іде за розробником:
+```bash
+curl "http://localhost:8080/api/games/search?q=valve&mode=opensearch"
+```
+Очікувано Portal 2.
+
+Для порівняння — той самий запит у Postgres FTS не знайде нічого, бо `witch` не є цілим словом:
+```bash
+curl "http://localhost:8080/api/games/search?q=witch&mode=fts"
+```
+
+Невідомий режим → `400`:
+```bash
+curl -i "http://localhost:8080/api/games/search?q=witch&mode=magic"
+```
+```json
+{ "status": 400, "error": "Bad Request", "message": "Невідомий режим пошуку 'magic'. Дозволені: fts, opensearch", "details": [] }
+```
+
+Документ гри напряму з рушія:
+```bash
+curl http://localhost:9200/games/_doc/5
+```

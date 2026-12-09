@@ -21,3 +21,10 @@ spring:
 
 server:
   port: 8080
+
+gamestore:
+  opensearch:
+    enabled: true
+    scheme: http
+    host: localhost
+    port: 9200
