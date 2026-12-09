@@ -2,6 +2,9 @@
 
 Приклади запитів — у [requests.md](requests.md).
 
+Поділ на два мікросервіси з синхронізацією через outbox — у папці
+[microservices](microservices): проєкт у [DESIGN.md](microservices/DESIGN.md).
+
 ## Liquibase: зміна вже застосованого changeSet
 
 Liquibase записує кожен застосований changeSet у таблицю `DATABASECHANGELOG` разом із його
