@@ -1,0 +1,41 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-seed-more-games
+      author: gamestore
+      changes:
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "Hogwarts Legacy" }
+              - column: { name: developer, value: "Avalanche Software" }
+              - column: { name: price, valueNumeric: 1199.00 }
+              - column: { name: release_year, valueNumeric: 2023 }
+              - column: { name: platform, value: "PlayStation 5" }
+              - column: { name: genre, value: "Пригодницький бойовик" }
+              - column: { name: age_rating, valueNumeric: 16 }
+              - column: { name: cover_url, value: "/covers/hogwarts-legacy.jpg" }
+              - column: { name: description, value: "Учень школи чарівництва досліджує замок, вивчає закляття і розкриває давню таємницю." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "Animal Crossing: New Horizons" }
+              - column: { name: developer, value: "Nintendo" }
+              - column: { name: price, valueNumeric: 1399.00 }
+              - column: { name: release_year, valueNumeric: 2020 }
+              - column: { name: platform, value: "Nintendo Switch" }
+              - column: { name: genre, value: "Симулятор життя" }
+              - column: { name: age_rating, valueNumeric: 3 }
+              - column: { name: cover_url, value: "/covers/animal-crossing.jpg" }
+              - column: { name: description, value: "Спокійне життя на безлюдному острові: будівництво, рибалка і сусіди-тварини." }
+        - insert:
+            tableName: games
+            columns:
+              - column: { name: title, value: "Ghost of Tsushima" }
+              - column: { name: developer, value: "Sucker Punch Productions" }
+              - column: { name: price, valueNumeric: 1499.00 }
+              - column: { name: release_year, valueNumeric: 2020 }
+              - column: { name: platform, value: "PlayStation 5" }
+              - column: { name: genre, value: "Пригодницький бойовик" }
+              - column: { name: age_rating, valueNumeric: 18 }
+              - column: { name: cover_url, value: "/covers/ghost-of-tsushima.jpg" }
+              - column: { name: description, value: "Самурай захищає острів Цусіма від монгольського вторгнення у відкритому світі." }

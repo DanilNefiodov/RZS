@@ -23,7 +23,8 @@ class LiquibaseMigrationIntegrationTest extends AbstractIntegrationTest {
                 "001-create-games",
                 "002-seed-games",
                 "003-create-budget-games-view",
-                "003-create-count-games-by-genre-function");
+                "003-create-count-games-by-genre-function",
+                "004-seed-more-games");
     }
 
     @Test

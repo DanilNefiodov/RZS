@@ -10,8 +10,9 @@ docker compose up -d
 ./mvnw spring-boot:run
 ```
 
-Приклади нижче — для **чистої бази**: Liquibase додає 25 стартових ігор з id 1–25
-(повністю скинути базу: `docker compose down -v`).
+Приклади нижче — для **чистої бази**: Liquibase додає 28 стартових ігор з id 1–28
+(25 — changeSet `002-seed-games`, ще 3 — окремий changeSet `004-seed-more-games`;
+повністю скинути базу: `docker compose down -v`).
 
 Команди нижче запускати **з папки проєкту**. Кожна команда — в один рядок, тож вона
 працює і в bash, і в `cmd`, і в PowerShell. У PowerShell пишіть `curl.exe` замість `curl`.
@@ -45,7 +46,7 @@ docker compose up -d
 curl http://localhost:8080/api/games
 ```
 
-Очікувано `200` і масив усіх карток (на чистій базі — 25):
+Очікувано `200` і масив усіх карток (на чистій базі — 28):
 ```json
 [
   { "id": 1, "title": "S.T.A.L.K.E.R. 2: Heart of Chornobyl", "platform": "PC", "price": 1299.00, "coverUrl": "/covers/stalker-2.jpg" },
@@ -104,9 +105,9 @@ curl -i http://localhost:8080/api/games/999
 curl -i -X POST http://localhost:8080/api/games -H "Content-Type: application/json" --data-binary "@requests/new-game.json"
 ```
 
-Очікувано `HTTP/1.1 201` і створена гра з новим `id` (на чистій базі після 25 стартових — `26`):
+Очікувано `HTTP/1.1 201` і створена гра з новим `id` (на чистій базі після 28 стартових — `29`):
 ```json
-{ "id": 26, "title": "Hollow Knight", "developer": "Team Cherry", "price": 349.00, "...": "..." }
+{ "id": 29, "title": "Hollow Knight", "developer": "Team Cherry", "price": 349.00, "...": "..." }
 ```
 
 `id` у тілі запиту не передається — його генерує база даних (identity-колонка).
@@ -220,7 +221,7 @@ curl "http://localhost:8080/api/games/page?page=0&size=10"
     { "id": 2, "title": "Metro Exodus", "platform": "PlayStation 5", "price": 649.00, "coverUrl": "/covers/metro-exodus.jpg" },
     "... ще 8 карток, id 3–10 ..."
   ],
-  "page": 0, "size": 10, "totalElements": 25, "totalPages": 3
+  "page": 0, "size": 10, "totalElements": 28, "totalPages": 3
 }
 ```
 
@@ -235,18 +236,18 @@ curl "http://localhost:8080/api/games/page?page=1&size=10"
     { "id": 12, "title": "Celeste", "platform": "PC", "price": 399.00, "coverUrl": "/covers/celeste.jpg" },
     "... ще 8 карток, id 13–20 ..."
   ],
-  "page": 1, "size": 10, "totalElements": 25, "totalPages": 3
+  "page": 1, "size": 10, "totalElements": 28, "totalPages": 3
 }
 ```
 
-Третя сторінка (`page=2`) неповна — 5 карток (id 21–25).
+Третя сторінка (`page=2`) неповна — 8 карток (id 21–28).
 
 **Сортування** — 5 найдорожчих ігор:
 ```bash
 curl "http://localhost:8080/api/games/page?size=5&sort=price,desc"
 ```
 Очікувано: Zelda (1999.00), EA Sports FC 25 (1899.00), Gran Turismo 7 (1699.00),
-Baldur's Gate 3 (1599.00), Super Mario Odyssey (1599.00); `"totalPages": 5`. При однаковій
+Baldur's Gate 3 (1599.00), Super Mario Odyssey (1599.00); `"totalPages": 6`. При однаковій
 ціні порядок визначає `id` (сервіс завжди додає його останнім ключем сортування).
 
 Невідоме поле сортування → `400`:
