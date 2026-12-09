@@ -27,6 +27,13 @@ public interface GameJpaRepository extends JpaRepository<Game, Long> {
                       @Param("platform") String platform,
                       Pageable pageable);
 
+    @Query(value = """
+            SELECT * FROM games
+            WHERE search_vector @@ plainto_tsquery('simple', :q)
+            ORDER BY ts_rank(search_vector, plainto_tsquery('simple', :q)) DESC, id
+            """, nativeQuery = true)
+    List<Game> searchFullText(@Param("q") String q);
+
     @Query(value = "SELECT id, title, platform, price, cover_url FROM budget_games ORDER BY price, id",
             nativeQuery = true)
     List<Object[]> findBudgetGamesView();

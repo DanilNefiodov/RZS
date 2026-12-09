@@ -42,6 +42,11 @@ public class JpaGameRepositoryAdapter implements GameRepository {
     }
 
     @Override
+    public List<Game> searchFullText(String query) {
+        return jpa.searchFullText(query);
+    }
+
+    @Override
     public List<BudgetGameRow> findBudgetGames() {
         return jpa.findBudgetGamesView().stream()
                 .map(r -> new BudgetGameRow(

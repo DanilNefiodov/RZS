@@ -215,4 +215,24 @@ class GameApiIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.genre").value("Шутер"))
                 .andExpect(jsonPath("$.count").value(2));
     }
+
+    @Test
+    void search_findsByWordFromTitle() throws Exception {
+        givenGame("Космічна станція", "Шутер");
+        givenGame("Лицарський замок", "Стратегія");
+
+        mockMvc.perform(get("/api/games/search").param("q", "космічна"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("Космічна станція"));
+    }
+
+    @Test
+    void search_withoutQuery_returnsEmptyList() throws Exception {
+        givenGame("Космічна станція", "Шутер");
+
+        mockMvc.perform(get("/api/games/search"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
 }

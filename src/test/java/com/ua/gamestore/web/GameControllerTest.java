@@ -261,6 +261,17 @@ class GameControllerTest {
     }
 
     @Test
+    void search_passesQueryAndReturnsCards() throws Exception {
+        when(gameService.search("портал")).thenReturn(List.of(
+                new GameCardDto(5L, "Portal 2", "PC", new BigDecimal("249.00"), "/covers/portal-2.jpg")));
+
+        mockMvc.perform(get("/api/games/search").param("q", "портал"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("Portal 2"));
+    }
+
+    @Test
     void budget_returnsCards() throws Exception {
         when(gameService.findBudget()).thenReturn(List.of(
                 new GameCardDto(5L, "Portal 2", "PC", new BigDecimal("249.00"), "/covers/portal-2.jpg")));

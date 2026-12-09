@@ -62,6 +62,16 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
+    public List<GameCardDto> search(String query) {
+        if (query == null || query.isBlank()) {
+            return List.of();
+        }
+        return repository.searchFullText(query.trim()).stream()
+                .map(mapper::toCard)
+                .toList();
+    }
+
+    @Override
     public List<GameCardDto> findBudget() {
         return repository.findBudgetGames().stream()
                 .map(r -> new GameCardDto(r.id(), r.title(), r.platform(), r.price(), r.coverUrl()))

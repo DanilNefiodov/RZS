@@ -313,3 +313,58 @@ curl -i http://localhost:8080/api/games/count
 ```json
 { "status": 400, "error": "Bad Request", "message": "Не передано обов'язковий параметр 'genre'", "details": [] }
 ```
+
+---
+
+## 13. Повнотекстовий пошук
+
+Міграція `005-fts-search-vector.yaml` додає до `games` стовпець `search_vector` (`tsvector` з назви
+й опису), GIN-індекс і тригер, що оновлює вектор при `INSERT`/`UPDATE`. Пошук — нативний запит
+з `plainto_tsquery('simple', :q)`, оператором `@@` і сортуванням за `ts_rank`.
+
+Пошук за словом (`виживання`):
+```bash
+curl "http://localhost:8080/api/games/search?q=%D0%B2%D0%B8%D0%B6%D0%B8%D0%B2%D0%B0%D0%BD%D0%BD%D1%8F"
+```
+Очікувано 2 гри: S.T.A.L.K.E.R. 2 і Frostpunk — у їхніх описах є слово `виживання`.
+Minecraft (`...та виживати`) не потрапляє: пошук іде за словами, а не за підрядком.
+
+Кілька слів звужують результат — лише ігри, де є всі слова (`відкритому світі`):
+```bash
+curl "http://localhost:8080/api/games/search?q=%D0%B2%D1%96%D0%B4%D0%BA%D1%80%D0%B8%D1%82%D0%BE%D0%BC%D1%83%20%D1%81%D0%B2%D1%96%D1%82%D1%96"
+```
+Очікувано 6 ігор: S.T.A.L.K.E.R. 2, The Witcher 3, Elden Ring, Forza Horizon 5,
+The Legend of Zelda, Ghost of Tsushima.
+
+Без `q` або з порожнім `q` — порожній масив `[]`.
+
+---
+
+## 14. Відгуки до гри (MongoDB)
+
+Відгуки зберігаються в колекції `reviews` MongoDB; `gameId` посилається на гру в PostgreSQL.
+
+| Операція | Метод і шлях | Успіх | Помилка |
+|---|---|---|---|
+| Відгуки гри (найновіші спершу) | `GET /api/games/{id}/reviews` | 200 | 404 |
+| Додати відгук | `POST /api/games/{id}/reviews` | 201 | 400, 404 |
+
+Додати відгук (тіло у файлі [`requests/new-review.json`](requests/new-review.json)):
+```bash
+curl -i -X POST http://localhost:8080/api/games/1/reviews -H "Content-Type: application/json" --data-binary "@requests/new-review.json"
+```
+```json
+{ "id": "6750c0e1a3b2c41d2f0e9a11", "gameId": 1, "author": "Олена", "rating": 5, "text": "Атмосфера Зони передана чудово", "createdAt": "2026-12-09T10:15:30.123Z" }
+```
+
+Перелік відгуків:
+```bash
+curl http://localhost:8080/api/games/1/reviews
+```
+
+Відгук до неіснуючої гри → `404`, нічого не зберігається:
+```bash
+curl -i -X POST http://localhost:8080/api/games/999/reviews -H "Content-Type: application/json" --data-binary "@requests/new-review.json"
+```
+
+Оцінка поза межами 1–5 або порожні автор чи текст → `400` з переліком у `details`.

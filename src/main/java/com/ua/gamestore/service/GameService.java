@@ -14,6 +14,8 @@ public interface GameService {
 
     PageDto<GameCardDto> findPage(String genre, String platform, Pageable pageable);
 
+    List<GameCardDto> search(String query);
+
     List<GameCardDto> findBudget();
 
     GenreCountDto countByGenre(String genre);

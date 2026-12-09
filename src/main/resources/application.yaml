@@ -10,6 +10,10 @@ spring:
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
 
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/gamestore
+
   jpa:
     hibernate:
       ddl-auto: validate

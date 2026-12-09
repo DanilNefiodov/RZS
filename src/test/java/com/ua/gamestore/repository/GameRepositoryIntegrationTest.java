@@ -109,6 +109,57 @@ class GameRepositoryIntegrationTest extends AbstractIntegrationTest {
         assertThat(repository.countByGenreFunction("Гонки")).isZero();
     }
 
+    private Game givenDescribed(String title, String description) {
+        return repository.save(new Game(null, title, "Студія", new BigDecimal("100.00"),
+                2020, "PC", "Шутер", 12, "/covers/test.jpg", description));
+    }
+
+    @Test
+    void searchFullText_findsByWordFromTitleAndDescription() {
+        givenDescribed("Космічна станція", "Виживання на орбіті");
+        givenDescribed("Лицарський замок", "Облога фортеці");
+
+        assertThat(repository.searchFullText("космічна")).extracting(Game::getTitle)
+                .containsExactly("Космічна станція");
+        assertThat(repository.searchFullText("облога")).extracting(Game::getTitle)
+                .containsExactly("Лицарський замок");
+    }
+
+    @Test
+    void searchFullText_matchesWholeWordsNotSubstrings() {
+        givenDescribed("Космічна станція", "Виживання на орбіті");
+
+        assertThat(repository.searchFullText("косм")).isEmpty();
+    }
+
+    @Test
+    void searchFullText_severalWordsNarrowResult() {
+        givenDescribed("Космічна станція", "Виживання на орбіті");
+        givenDescribed("Космічна одіссея", "Подорож до зірок");
+
+        assertThat(repository.searchFullText("космічна орбіті")).extracting(Game::getTitle)
+                .containsExactly("Космічна станція");
+    }
+
+    @Test
+    void searchFullText_ranksMoreRelevantFirst() {
+        givenDescribed("Острів", "Пригода на острові дракон");
+        givenDescribed("Дракон", "Дракон охороняє скарб, дракон летить над горами");
+
+        assertThat(repository.searchFullText("дракон")).extracting(Game::getTitle)
+                .containsExactly("Дракон", "Острів");
+    }
+
+    @Test
+    void searchFullText_vectorIsUpdatedOnUpdate() {
+        Game game = givenDescribed("Стара назва", "Опис");
+        game.setTitle("Нова назва");
+        repository.save(game);
+
+        assertThat(repository.searchFullText("нова")).hasSize(1);
+        assertThat(repository.searchFullText("стара")).isEmpty();
+    }
+
     @Test
     void deleteById_reportsWhetherSomethingWasDeleted() {
         Game game = givenGame("A", "Шутер", "PC", "100.00");

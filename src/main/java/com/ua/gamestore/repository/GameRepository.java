@@ -15,6 +15,8 @@ public interface GameRepository {
 
     Page<Game> findPage(String genre, String platform, Pageable pageable);
 
+    List<Game> searchFullText(String query);
+
     List<BudgetGameRow> findBudgetGames();
 
     long countByGenreFunction(String genre);

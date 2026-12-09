@@ -201,6 +201,23 @@ class GameServiceImplTest {
     }
 
     @Test
+    void search_blankQuery_returnsEmptyWithoutQuerying() {
+        assertThat(service.search("   ")).isEmpty();
+        assertThat(service.search(null)).isEmpty();
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void search_trimsQueryAndMapsGamesToCards() {
+        when(repository.searchFullText("сталкер")).thenReturn(List.of(sampleGame()));
+
+        List<GameCardDto> cards = service.search("  сталкер ");
+
+        assertThat(cards).extracting(GameCardDto::title)
+                .containsExactly("S.T.A.L.K.E.R. 2: Heart of Chornobyl");
+    }
+
+    @Test
     void findBudget_mapsViewRowsToCards() {
         when(repository.findBudgetGames()).thenReturn(List.of(new GameRepository.BudgetGameRow(
                 5L, "Portal 2", "PC", new BigDecimal("249.00"), "/covers/portal-2.jpg")));

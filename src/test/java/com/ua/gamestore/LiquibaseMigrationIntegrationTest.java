@@ -24,7 +24,18 @@ class LiquibaseMigrationIntegrationTest extends AbstractIntegrationTest {
                 "002-seed-games",
                 "003-create-budget-games-view",
                 "003-create-count-games-by-genre-function",
-                "004-seed-more-games");
+                "004-seed-more-games",
+                "005-fts-search-vector");
+    }
+
+    @Test
+    void migration_addsSearchVectorWithGinIndexAndTrigger() {
+        assertThat(count("SELECT count(*) FROM information_schema.columns "
+                + "WHERE table_name = 'games' AND column_name = 'search_vector'")).isEqualTo(1);
+        assertThat(count("SELECT count(*) FROM pg_indexes "
+                + "WHERE indexname = 'idx_games_search_vector' AND indexdef LIKE '%gin%'")).isEqualTo(1);
+        assertThat(count("SELECT count(*) FROM pg_trigger WHERE tgname = 'trg_games_search_vector'"))
+                .isEqualTo(1);
     }
 
     @Test

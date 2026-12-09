@@ -10,8 +10,10 @@ import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -58,6 +60,34 @@ public class InMemoryGameRepository implements GameRepository {
         int from = (int) Math.min(pageable.getOffset(), all.size());
         int to = Math.min(from + pageable.getPageSize(), all.size());
         return new PageImpl<>(all.subList(from, to), pageable, all.size());
+    }
+
+    @Override
+    public List<Game> searchFullText(String query) {
+        List<String> words = words(query);
+        if (words.isEmpty()) {
+            return List.of();
+        }
+        return storage.values().stream()
+                .filter(g -> words(g.getTitle() + " " + g.getDescription()).containsAll(words))
+                .sorted(Comparator.comparingLong((Game g) -> hits(g, words)).reversed()
+                        .thenComparing(Game::getId))
+                .toList();
+    }
+
+    private static long hits(Game game, List<String> words) {
+        return words(game.getTitle() + " " + game.getDescription()).stream()
+                .filter(words::contains)
+                .count();
+    }
+
+    private static List<String> words(String text) {
+        if (text == null || text.isBlank()) {
+            return List.of();
+        }
+        return Arrays.stream(text.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+"))
+                .filter(w -> !w.isBlank())
+                .toList();
     }
 
     @Override

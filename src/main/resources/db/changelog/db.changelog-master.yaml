@@ -7,3 +7,5 @@ databaseChangeLog:
       file: db/changelog/changes/003-view-and-function.yaml
   - include:
       file: db/changelog/changes/004-seed-more-games.yaml
+  - include:
+      file: db/changelog/changes/005-fts-search-vector.yaml
